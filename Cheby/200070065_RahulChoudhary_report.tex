@@ -1,0 +1,540 @@
+\documentclass[12pt]{report}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{amsmath}
+\usepackage{float}
+\makeatletter
+\newcommand*{\rom}[1]{\expandafter\@slowromancap\romannumeral #1@}
+\makeatother
+\usepackage[utf8]{inputenc}
+\usepackage[a4paper,left=2cm,right=2cm,top=2cm,bottom=2cm]{geometry}
+\usepackage{crop,graphicx,amsmath,array,color,amssymb,fancyhdr,lineno}
+\usepackage{flushend,stfloats,amsthm,chngpage,times,,lipsum,lastpage} 
+\usepackage{calc,listings,color,wrapfig,tabularx,longtable,enumitem}
+\usepackage{mathtools}
+\DeclarePairedDelimiter\ceil{\lceil}{\rceil}
+\DeclarePairedDelimiter\floor{\lfloor}{\rfloor}
+\usepackage{hyperref}
+\usepackage{comment}
+\usepackage[section]{placeins}
+\usepackage{float}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black ,
+    filecolor=magenta,      
+    urlcolor=cyan,
+    pdftitle={TUES-31},
+    pdfpagemode=FullScreen,
+    }
+
+\urlstyle{same}
+% \hypersetup{
+%     colorlinks,
+%     citecolor=black,
+%     filecolor=black,
+%     linkcolor=black,
+%     urlcolor=black
+% }
+\usepackage[style=numeric-comp,backend=biber]{biblatex}
+\addbibresource{Refs.bib}
+\usepackage{lineno}
+%%%%%%%%%%%%   Header and Footer  %%%%%%%%%%%%%
+\pagestyle{fancy}
+\fancypagestyle{plain}{%
+  \renewcommand{\headrulewidth}{0pt}%
+  \fancyhf{}%
+}
+
+\title{%
+  Project Title \\
+  \large Subtitle}
+\author{Filter Design}
+
+\begin{document}
+\input{Title/title.tex}
+
+
+\sffamily
+
+\fancyhf{}
+\fancyhead[L]{EE338: Filter Design$\rom{1}$}
+\fancyhead[R]{Rahul Choudhary}
+\fancyfoot[R]{ \bf\thepage\ \rm }%
+\newpage
+\tableofcontents
+\newpage
+\section{Student Details }
+Name : Rahul Choudhary\\
+Roll No. : 200070065\\
+Filter Number : 13\\
+Group No. : 18\\
+\section{Chebyshev Band-stop Filter Design}
+\subsection{  Un-normalized Discrete Time Filter Specifications}
+Filter Number=13\\
+Since Filter number is $<=$80, m=13 and stop-band will be equiripple.\\
+Useful quantities that is required for Filter design $\Rightarrow$\\
+\begin{equation*}
+    q(m)=\ceil*{0.1\times m} -1=\ceil*{1.3} -1=2-1=1
+  \end{equation*}
+\begin{equation*}
+    r(m) = m - 10\times q(m) = 13 - 10\times1 = 3
+  \end{equation*}
+  \begin{equation*}
+      BL(m)=20+3\times q(m)+11\times r(m)=20+3\times1+11\times3=56
+  \end{equation*}
+  \begin{equation*}
+      BH(m)=BL(m)+40=56+40=96
+  \end{equation*}
+
+  The second filter is given to be a Band-stop-filter(in the problem statement) with stop-band from BL(m) kHz to BH(m) kHz.\\
+  Therefore the specifications are :-\\
+  \begin{itemize}
+  \item Analog signal is band-limited to 200 kHz.
+      \item Stop-band:  56 kHz to 96 kHz
+      \item Transition Band:  5 kHz on either side of stop-band
+      \item Pass-band:  0-51 kHz and 101-212.5 kHz  ($\because$ Sampling rate is 425 kHz)
+      \item  Tolerance:  0.15 in magnitude for both Pass-band and Stop-band
+      \item Pass-band Nature:   Equiripple 
+      \item Stop-band Nature:  Monotonic
+      \item \textbf{Note: For the IIR Filter, the pass-band magnitude 
+response must lie between 1 and 0.85. 
+}
+  \end{itemize}
+  \subsection{ Normalized Digital Filter Specifications}
+  Sampling Rate $\Omega_{s}$= 425 kHz\\
+  In the normalized frequency axis, sampling rate corresponds to $2\pi$\\
+  Thus, any frequency($\Omega$) up-to 212.5 kHz ($\frac{Sampling Rate}{2}$) can be represented on the normalized axis($\omega$) as :-\\
+  \begin{equation*}
+      \omega=\frac{\Omega \cdot 2\pi}{\Omega_{s}}
+  \end{equation*}
+\newpage
+  Therefore the corresponding normalized discrete filter specifications are :-\\
+  \begin{itemize}
+      \item Stop-band: $\frac{112\pi}{425}$ to $\frac{192\pi}{425}$
+      \item Transition Band:  $\frac{2\pi}{85}$ on either side of pass-band
+      \item Pass-band:  0 to $\frac{6\pi}{25}$ and $\frac{202\pi}{425}$ to $\pi$
+      \item Tolerance:  0.15 in magnitude for both Pass-band and Stop-band
+      \item Pass-band Nature:  Equiripple
+      \item Stop-band Nature:  Monotonic
+  \end{itemize}
+  \subsection{Analog filter specifications for Band-stop analog filter using Bi-linear Transformation}
+  The bi-linear transformation is given as :-\\
+  \begin{equation*}
+      \Omega=tan(\frac{\omega}{2})
+  \end{equation*}
+  Applying the Bi-linear transform to the frequencies at the band-edges, we get :-\\
+  
+  \begin{center}
+      \begin{tabular}{|c|c|}
+      \hline
+      $\omega$ & $\Omega$\\
+      \hline
+          0 &0  \\
+          $\frac{6\pi}{25}$ & 0.395928\\
+          $\frac{112\pi}{425}$ & 0.439337\\
+          $\frac{192\pi}{425}$ & 0.858886\\
+          $\frac{202\pi}{425}$ & 0.925248\\
+          $\pi$ & $\infty$\\
+          \hline
+      \end{tabular}
+  \end{center}
+  Therefore the corresponding analog filter specifications for the same type of analog filter using the bi-linear transformation are :-\\
+  \begin{itemize}
+      \item Stop-band:   0.439337($\Omega_{S1}$) to 0.858886($\Omega_{S2}$)
+      \item Transition Band:  0.395928 to 0.439337 $\&$ 0.858886 to 0.925248
+      \item Pass-band:  0 to 0.395928($\Omega_{P1}$) and 0.925248($\Omega_{P2}$) to $\infty$
+      \item Tolerance:  0.15 in magnitude for both Pass-band and Stop-band
+      \item Pass-band Nature:  Equiripple
+      \item Stop-band Nature:  Monotonic
+  \end{itemize}
+  \newpage
+  \subsection{Frequency Transformation & Relevant Parameters}
+  We need to transform a Band-stop analog filter to a Low-pass analog filter.  We require two parameters in such a case.  We can make use of the Band-stop transformation which is given as :-
+  \begin{equation*}
+      \Omega_{L}=\Omega_{P} \cdot \frac{B \cdot \Omega}{\Omega^{2}_{o}-\Omega^{2}}
+  \end{equation*}
+  Here $\Omega_{P}$ is the pass-band edge of Low-pass filter and generally we take $\Omega_{P}$=1. If we take $\Omega_{P}$=1 in that case equation will become
+  \begin{equation*}
+      \Omega_{L}=\frac{B \cdot \Omega}{\Omega^{2}_{o}-\Omega^{2}}
+  \end{equation*}
+  Also Note that:
+  \begin{equation*}
+      \Omega_{L}(-\Omega)=-\Omega_{L}(\Omega)
+  \end{equation*}
+  Thus if we know $\Omega_{L}(\Omega)$ we also know $\Omega_{L}(-\Omega)$.Therefore no need to specify the values of $\Omega_{L}(\Omega)$ for negative values of $\Omega$ in table\\
+  The two parameters in the above equation are B and $\Omega_{o}$.  They can be determined using the specifications of the band-stop analog filter using the following relations :-
+  \begin{equation*}
+      \Omega_{o}=\sqrt{\Omega_{P1} \cdot \Omega_{P2}}=\sqrt{0.395928\times0.925248}=0.605253
+  \end{equation*}
+  Note,
+  \begin{equation*}
+      \Omega_{o} \in (\Omega_{S1},\Omega_{S2})
+  \end{equation*}
+  \begin{equation*}
+      B=\Omega_{P2}-\Omega_{P1}=0.925248-0.395928=0.529319625
+  \end{equation*}
+  
+  \begin{center}
+      \begin{tabular}{|c|c|}
+      \hline
+           $\Omega$&$\Omega_{L}$  \\
+           \hline
+          $0^{+}$ &$0^{+}$\\ 
+          0.395928($\Omega_{P1}$) & 1($\Omega_{L_{P1}}$)\\
+          0.439337($\Omega_{S1}$) & 1.341776136($\Omega_{L_{S1}}$)\\
+          $0.605253^{-}$($\Omega_{o}^{-}$) & $+\infty$\\
+          $0.605253^{+}$($\Omega_{o}^{+}$) & $-\infty$\\
+           0.858886($\Omega_{S2}$) & -1.224237254($\Omega_{L_{S2}}$)\\
+           0.925248($\Omega_{P2}$) & -1($\Omega_{L_{P2}})$\\
+           $\infty$ & $0^{-}$\\
+          \hline
+      \end{tabular}
+  \end{center}
+  \subsection{ Frequency Transformed Low-pass Analog Filter Specifications}
+  \begin{itemize}
+      \item Pass-band Edge:  1 ($\Omega_{L_{P}}$)
+      \item Stop-band Edge:  min(abs($\Omega_{L_{S1}}$),abs($\Omega_{L_{S2}}$))\\
+      = min(1.341776136, 1.224237254) = 1.224237254($\Omega_{L_{S}}$)
+      \item Tolerance:  0.15 in magnitude for both Pass-band and Stop-band
+      \item Pass-band Nature:  Equiripple
+      \item Stop-band Nature:  Monotonic
+  \end{itemize}
+  \newpage
+  \subsection{ Analog Low-pass Transfer Function}
+  We need an Analog Filter which has a equiripple pass-band and a monotonic stop-band.  Therefore we need to design using the Chebyshev approximation.  Since the tolerance($\delta$) in both pass-band and stop-band is 0.15, we define two new quantities in the following way :-
+  \begin{equation*}
+      D_{1}=\frac{1}{(1-\delta)^{2}}-1=\frac{1}{0.85^{2}}-1=0.3841
+  \end{equation*}
+  \begin{equation*}
+      D_{2}=\frac{1}{\delta^{2}}-1=\frac{1}{0.15^{2}}-1=43.44
+  \end{equation*}
+  \begin{equation*}
+      N_{min}=\ceil{\frac{cosh^{-1}(\sqrt{\frac{D_{2}}{D_{1}}})}{cosh^{-1}(\Omega_{L_{S}}/\Omega_{L_{P}})}}=\ceil{4.644728}=5
+  \end{equation*}
+  Thus the order of our analog low-pass filter will be 5 and it's magnitude square is:-\\
+  \begin{equation*}
+      |H_{analog,LPF}(j\Omega)^{2}|=\frac{1}{1+\epsilon^{2} C^{2}_{N}(\frac{\Omega}{\Omega_{P}})}
+  \end{equation*}
+  Here $\epsilon$=$\sqrt{D_{1}}$=0.6197443384031024.\\\\
+  $C_{N}(\frac{\Omega}{\Omega_{P}})$ is the $N^{th}$ order Chebyshev polynomial.\\
+  Here $\Omega_{P}$=1.\\\\
+  
+      
+  
+  %\begin{math}
+  \begin{equation*}
+  C_{N}(\frac{\Omega}{\Omega_{P}})=\left\{
+    \begin{array}{ll}
+      cos(Ncos^{-1}(\frac{\Omega}{\Omega_{P}})), & \mbox{if $|\frac{\Omega}{\Omega_{P}}|\leq1$}.\\
+      cosh(Ncosh^{-1}(\frac{\Omega}{\Omega_{P}})), & \mbox{otherwise}.
+    \end{array}
+  \right.
+  \end{equation*}
+%\end{math}
+
+
+Relationship between Chebyshev's polynomials is mentioned below:-\\
+\begin{equation*}
+    C_{N+1}(\frac{\Omega}{\Omega_{P}})=2\cdot\frac{\Omega}{\Omega_{P}} \cdot  C_{N}(\frac{\Omega}{\Omega_{P}})- C_{N-1}(\frac{\Omega}{\Omega_{P}})
+\end{equation*}
+Where:
+\begin{equation*}
+    C_{0}(\frac{\Omega}{\Omega_{P}})=1, \forall \hspace{0.2cm} \Omega
+\end{equation*}
+\begin{equation*}
+    C_{1}(\frac{\Omega}{\Omega_{P}})=\frac{\Omega}{\Omega_{P}}, \forall \hspace{0.2cm} \Omega
+\end{equation*}
+ 
+  In order to get a stable low-pass-filter we must take those poles who are exist in Left-Half-Plane and using them we can find the stable transfer function of the Analog Low-Pass-Filter.\\\\
+  We can find roots using equation that is mentioned below and can choose those roots who exist in LHP of complex plane and that equation is\\
+  \begin{equation*}
+      1 - 0.3840830449826991 (16 s^{5} + 20 s^{3} + 5 s)^{2} = 0
+  \end{equation*}
+  I found the poles using \textbf{python programming language} and poles are:\\
+  \begin{equation*}
+      p1=-0.07845376807107568+0.9812285332931225j
+  \end{equation*}
+  \begin{equation*}
+      p2=-0.07845376807107568-0.9812285332931225j
+  \end{equation*}
+  \begin{equation*}
+      p3=-0.20539463135557967+0.6064325843063622j
+  \end{equation*}
+  \begin{equation*}
+      p4=-0.20539463135557967-0.6064325843063622j
+  \end{equation*}
+  \begin{equation*}
+      p5=-0.25388172656900543+0j
+  \end{equation*}
+  
+  Using the equation which is mentioned above for finding the roots I plot all roots(RHP one as well) in WolframAlpha. 
+  \begin{figure}[H]
+      \centering
+      \includegraphics{chebyshev-lowpass.png}
+      \caption{Chebyshev Low-pass filter poles}
+      \label{fig:my_label}
+  \end{figure}
+   
+
+  Using the above poles which are in the left half plane we can write the Analog Low-pass Transfer Function as :-\\
+  \begin{equation*}
+      H_{analog,LPF}(s_{L})=\frac{\prod_{i=1}^{5} p_{i}}{\prod_{i=1}^{5} (s_{L}-p_{i})}
+  \end{equation*}
+  \begin{equation*}
+      H_{analog,LPF}(s_{L})=\frac{1.649164364}{\prod_{i=1}^{22} (s_{L}-p_{i})}
+  \end{equation*}
+  
+  \begin{equation*}
+      H_{analog,LPF}(s_{L})=\frac{-0.100848037048702}{s^{5} + 0.8215785254\cdot s^{4} + 1.5875\cdot s^{3} + 0.82881\cdot s^{2}+0.51461\cdot s  + 0.100848037048702}
+  \end{equation*}
+  
+ \subsection{Analog Band-stop Transfer Function}
+ The transformation equation is given by :-\\
+ \begin{equation*}
+     s_{L}=\frac{B\cdot s}{s^{2}+\Omega_{o}^{2}}
+ \end{equation*}
+ Substituting the values of the parameters B( 0.529319624950259) and $\Omega_{o}$(0.6052532141795209), we get :-
+ \begin{equation*}
+       s_{L}=\frac{0.529319624950259\cdot s}{ s^{2}+0.36633145327464106}
+ \end{equation*}
+
+Substituting  this  value  into $H_{analog,LPF}(s_{L})$  we  get $H_{analog,BSF}(s)$.   It  can  be  written  in  the  form $\frac{N(s)}{D(s)}$ where the coefficients of the polynomials N(s) and D(s) are given as :-\\
+\begin{equation*}
+    N(s)=-0.10084804s^{10}- 0.184719s^{8}  - 0.13533679s^{6} - 0.049579s^{4} - 0.009081013s^{2} -0.0006653321252
+\end{equation*}
+
+Except even power coefficient of s all other coefficients of other powers of s in N(s) are all 0.\\\\
+$N(s)$ and D(s) are determined using \textbf{python programming language}\\\\
+Here below coefficients of D(s) are tabulated.\\
+\begin{table}[h!]
+  \begin{tabular}{|c|c|c|c|}
+  \hline 
+      
+         Degree &$s^{11}$ & $s^{10}$ &$s^{9}$  \\
+      \hline 
+        Coefficient& -&0.100848037048702  & 0.272393308680846\\
+        \hline \hline 
+         Degree &$s^{8}$ & $s^{7}$ &$s^{6}$ \\
+      \hline 
+        Coefficient&0.416934061600378& 0.634577508488309& 0.455034047711512\\
+        \hline \hline 
+         Degree  &$s^{5}$ & $s^{4}$ & $s^{3}$ \\
+      \hline 
+        Coefficient&0.433373540898467 & 0.1666932839876& 0.0851594980471769\\
+        \hline \hline 
+         Degree  &$s^{2}$& $s^{1}$ &$s^{0}$  \\
+      \hline 
+        Coefficient& 0.0204969859306725&0.0049056128454858&0.000665332125175961\\
+        \hline \hline 
+         
+  \end{tabular}
+  \caption{Coefficients of $D_{S}$ Polynomial}
+\label{table:1}
+\end{table}
+ \subsection{Discrete Time Filter Transfer Function}
+ To transform the analog domain transfer function into the discrete domain, we need to make use of the Bi-linear Transformation which is given as :-
+ \begin{equation*}
+     s=\frac{1-z^{-1}}{1+z^{-1}}=\frac{z-1}{z+1}
+ \end{equation*}
+ Using  above  equation  we  get $H_{discrete,BSF}(z)$  from $H_{analog,BSF}(s)$.\\
+ Let assume that\\
+ \begin{equation*}
+     H_{discrete,BSF}(Z)=H_{analog,BSF}(s)|_{s=\frac{z-1}{z+1}}
+ \end{equation*}
+ \begin{equation*}
+     H_{discrete,BSF}=\frac{N_{D}(z)}{D_{D}(z)}
+ \end{equation*}
+ 
+Here below coefficients of $N_{D}(z)$ are tabulated.\\
+ Note that 1e-x=$10^{-x}$.
+\begin{table}[h!]
+  \begin{tabular}{|c|c|c|c|}
+  \hline 
+      
+         Degree &$z^{11}$ & $z^{10}$ &$z^{9}$  \\
+      \hline 
+        Coefficient& 0&-0.480228332962083&2.22717254378581\\
+        \hline \hline 
+         Degree &$z^{8}$ & $z^{7}$ &$z^{6}$ \\
+      \hline 
+        Coefficient&- 6.53275756443707& 12.7409594776894& - 18.9744366111137\\
+        \hline \hline 
+         Degree  &$z^{5}$ & $z^{4}$ & $z^{3}$ \\
+      \hline 
+        Coefficient&21.3572808778952& - 18.9744366111137& 12.7409594776894\\
+        \hline \hline 
+         Degree  &$z^{2}$& $z^{1}$ &$z^{0}$  \\
+      \hline 
+        Coefficient& - 6.53275756443707&2.22717254378581&- 0.480228332962083\\
+        \hline \hline 
+         
+  \end{tabular}
+  \caption{Coefficients of $N_{D}(z)$ Polynomial}
+\label{table:1}
+\end{table}
+
+
+ \newpage
+ Here below coefficients of $D_{D}(z)$ are tabulated.\\
+\begin{table}[h!]
+  \begin{tabular}{|c|c|c|c|}
+  \hline 
+      
+         Degree &$z^{11}$ & $z^{10}$ &$z^{9}$  \\
+      \hline 
+        Coefficient& 0&2.59108121736433&- 8.29470463914873\\
+        \hline \hline 
+         Degree &$z^{8}$ & $z^{7}$ &$z^{6}$ \\
+      \hline 
+        Coefficient&15.8689374319559& - 21.3307604029578& 22.3411995460717\\
+        \hline \hline 
+         Degree  &$z^{5}$ & $z^{4}$ & $z^{3}$ \\
+      \hline 
+        Coefficient&- 17.6058926866638&  10.5332555028842& - 4.44262976982129\\
+        \hline \hline 
+         Degree  &$z^{2}$& $z^{1}$ &$z^{0}$  \\
+      \hline 
+        Coefficient&  0.910109039305767&0.38044257774609&- 0.269737720556244\\
+        \hline \hline 
+         
+  \end{tabular}
+  \caption{Coefficients of $D_{D}(z)$ Polynomial}
+\label{table:1}
+\end{table}
+
+Since there is positive powers of z in numerator and denominator. Therefore in order to convert them into delay terms i.e. $z^{-1}$ we need to divide denominator and numerator by $z^{10}$. After doing this we will get new tables and these tables are given below.
+\begin{equation*}
+     H_{discrete,BSF}=z^{10-10}\times \frac{N_{D}(z^{-1})}{D_{D}(z^{-1})}=\frac{N_{D}(z^{-1})}{D_{D}(z^{-1})}
+ \end{equation*}
+
+
+ Here below coefficients of $N_{D}(z^{-1})$ are tabulated.\\
+ %Note that 1e-x=$10^{-x}$.
+\begin{table}[h!]
+  \begin{tabular}{|c|c|c|c|}
+  \hline 
+      
+         Degree &$z^{1}$ & $z^{0}$ &$z^{-1}$  \\
+      \hline 
+        Coefficient& 0&-0.480228332962083&2.22717254378581\\
+        \hline \hline 
+         Degree &$z^{-2}$ & $z^{-3}$ &$z^{-4}$ \\
+      \hline 
+        Coefficient&- 6.53275756443707& 12.7409594776894& - 18.9744366111137\\
+        \hline \hline 
+         Degree  &$z^{-5}$ & $z^{-6}$ & $z^{-7}$ \\
+      \hline 
+        Coefficient&21.3572808778952& - 18.9744366111137& 12.7409594776894\\
+        \hline \hline 
+         Degree  &$z^{-8}$& $z^{-9}$ &$z^{-10}$  \\
+      \hline 
+        Coefficient& - 6.53275756443707&2.22717254378581&- 0.480228332962083\\
+        \hline \hline 
+         
+  \end{tabular}
+  \caption{Coefficients of $N_{D}(z^{-1})$ Polynomial}
+\label{table:1}
+\end{table}
+
+
+ Here below coefficients of $D_{D}(z^{-1})$ are tabulated.\\
+\begin{table}[h!]
+  \begin{tabular}{|c|c|c|c|}
+  \hline 
+      
+         Degree &$z^{1}$ & $z^{0}$ &$z^{-1}$  \\
+      \hline 
+        Coefficient& 0&2.59108121736433&- 8.29470463914873\\
+        \hline \hline 
+         Degree &$z^{-2}$ & $z^{-3}$ &$z^{-4}$ \\
+      \hline 
+        Coefficient&15.8689374319559& - 21.3307604029578& 22.3411995460717\\
+        \hline \hline 
+         Degree  &$z^{-5}$ & $z^{-6}$ & $z^{-7}$ \\
+      \hline 
+        Coefficient&- 17.6058926866638&  10.5332555028842& - 4.44262976982129\\
+        \hline \hline 
+         Degree  &$z^{-8}$& $z^{-9}$ &$z^{-10}$  \\
+      \hline 
+        Coefficient&  0.910109039305767&0.38044257774609&- 0.269737720556244\\
+        \hline \hline 
+         
+  \end{tabular}
+  \caption{Coefficients of $D_{D}(z^{-1})$ Polynomial}
+\label{table:1}
+\end{table}
+
+
+
+\newpage
+\section{Magnitude and Phase Response for Digital Band-stop Filter }
+I plot the phase response and magnitude response with respect to frequency on linear scale instead of classic scale log-scale because taking inspiration from books I plot them on linear frequency axis and instead of showing phase in continuous range it shown in $[-\pi,\pi]$ to range. Also note that I plot digital filter responses from $[0,2\pi]$, therefore you can see two band-stop edges in range $[0,2\pi]$.
+
+\subsection{Analog Chebyshev Low-pass}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{cheby-low-mag.png}
+    \caption{Chebyshev Low-pass Filter Magnitude Response}
+    \label{fig:my_label}
+\end{figure}
+
+From the above plot we can see that pass-band and stop-band tolerances are satisfied. There is skyblue color dotted line that shows pass-band edges and red color dotted line that shows stop-band edges of low-pass filter, and we can clearly see that tolerances criteria are satisfied as well as equiripple nature of pass-band and stop-band are also satisfied.\\
+Phase plot is provided below, as you can see that phase is not linear. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{cheby-low-ph.png}
+    \caption{Chebyshev Low-pass Filter Phase Response}
+    \label{fig:my_label}
+\end{figure}
+\subsection{Chebyshev Analog Band-stop Filter}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{cheby-abs-mag.png}
+    \caption{Chebyshev Band-stop Filter Magnitude Response}
+    \label{fig:my_label}
+\end{figure}
+From the above plot we can see that pass-band and stop-band tolerances are satisfied.This also shown in the plot using dashed and dotted horizontal lines for the better view.Also phase is not linear(note that frequency is not at log scale).
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{cheby-abs-ph.png}
+    \caption{Chebyshev Band-stop Filter Phase Response}
+    \label{fig:my_label}
+\end{figure}
+\newpage
+\subsection{Un-normalized and Normalized Digital Band-stop Filter Magnitude and Phase Response(Desired One)}
+\textbf{Note: Please note that I am gonna plot magnitude response and phase response from $[0,f_{s}]$ i.e.$[0,2\pi]$. In other words I am gonna show magnitude and phase response plots on whole sampling rate range.}
+\subsubsection{Normalized Digital Band-stop Filter Magnitude and Phase Response}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{normal-mag.png}
+    \caption{Normalized Digital Band-stop Filter Magnitude Response}
+    \label{fig:my_label}
+\end{figure}
+It is plotted on the unit circle i.e. at $|z|=1$. For this I very the angle $\omega$ from 0 to $2\pi$(which is the x-axis of our Magnitude-Response and Phase-Response plots of Digital-Band-Pass-Filter)  and then using $e^{j\omega}$ in expression I was able to find this filter output. Also we can see that it satisfies the criteria that is defined in the \textbf{Normalized Digital Filter Specifications}.Moreover there are dashed horizontal and vertical lines that are shown for better view. Also we can make comment on phase is that it is not linear.
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{normal-phase.png}
+    \caption{Normalized Digital Band-pass Filter Phase Response}
+    \label{fig:my_label}
+\end{figure}
+
+I found the phase plot and magnitude plot using python.
+\subsubsection{Un-Normalized Digital Band-stop Filter Magnitude and Phase Response}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{unnormal-phase.pdf}
+    \caption{Un-normalized  Digital Band-stop Filter Magnitude Response}
+    \label{fig:my_label}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{unnormal-mg.png}
+    \caption{Un-normalized Digital Band-pass Filter Phase Response}
+    \label{fig:my_label}
+\end{figure}
+\section{Team-Member's Designed  Filter Review}
+ I have reviewed Vineet Pravin Ghule (20D070089) report and certify it to be correct. All calculations are correct and all magnitude and phase response plots are included.
+\end{document}
+
+

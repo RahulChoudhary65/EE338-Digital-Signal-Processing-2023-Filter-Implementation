@@ -1,0 +1,1838 @@
+\documentclass[12pt]{report}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{amsmath}
+\usepackage{float}
+\makeatletter
+\newcommand*{\rom}[1]{\expandafter\@slowromancap\romannumeral #1@}
+\makeatother
+\usepackage[utf8]{inputenc}
+\usepackage[a4paper,left=2cm,right=2cm,top=2cm,bottom=2cm]{geometry}
+\usepackage{crop,graphicx,amsmath,array,color,amssymb,fancyhdr,lineno}
+\usepackage{flushend,stfloats,amsthm,chngpage,times,,lipsum,lastpage} 
+\usepackage{calc,listings,color,wrapfig,tabularx,longtable,enumitem}
+\usepackage{mathtools}
+\DeclarePairedDelimiter\ceil{\lceil}{\rceil}
+\DeclarePairedDelimiter\floor{\lfloor}{\rfloor}
+\usepackage{hyperref}
+\usepackage{comment}
+\usepackage[section]{placeins}
+\usepackage{float}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black ,
+    filecolor=magenta,      
+    urlcolor=cyan,
+    pdftitle={TUES-31},
+    pdfpagemode=FullScreen,
+    }
+
+\urlstyle{same}
+% \hypersetup{
+%     colorlinks,
+%     citecolor=black,
+%     filecolor=black,
+%     linkcolor=black,
+%     urlcolor=black
+% }
+\usepackage[style=numeric-comp,backend=biber]{biblatex}
+\addbibresource{Refs.bib}
+\usepackage{lineno}
+%%%%%%%%%%%%   Header and Footer  %%%%%%%%%%%%%
+\pagestyle{fancy}
+\fancypagestyle{plain}{%
+  \renewcommand{\headrulewidth}{0pt}%
+  \fancyhf{}%
+}
+
+\title{%
+  Project Title \\
+  \large Subtitle}
+\author{Filter Design}
+
+\begin{document}
+\input{Title/title.tex}
+
+
+\sffamily
+
+\fancyhf{}
+\fancyhead[L]{EE338: Filter Design$\rom{1}$}
+\fancyhead[R]{Rahul Choudhary}
+\fancyfoot[R]{ \bf\thepage\ \rm }%
+\newpage
+\tableofcontents
+\newpage
+\section{Student Details }
+Name : Rahul Choudhary\\
+Roll No. : 200070065\\
+Filter Number : 13\\
+Group No. : 18\\
+
+{\huge \textbf{Bandpass filters and their comparison}}
+
+\section{Butter-worth Band-pass Filter }
+\subsection{  Un-normalized Discrete Time Filter Specifications}
+Filter Number=13\\
+Since Filter number is $<=$80, m=13 and pass-band will be monotonic.\\
+Necessary  quantities that is required for Filter design $\Rightarrow$\\
+\begin{equation*}
+    q(m)=\ceil*{0.1*m} -1=\ceil*{1.3} -1=2-1=1
+  \end{equation*}
+\begin{equation*}
+    r(m) = m - 10*q(m) = 13 - 10*1 = 3
+  \end{equation*}
+  \begin{equation*}
+      BL(m)=10+5*q(m)+13*r(m)=10+5*1+13*3=54
+  \end{equation*}
+  \begin{equation*}
+      BH(m)=BL(m)+75=54+75=129
+  \end{equation*}
+
+  The first filter is given to be a Band-Pass-filter with pass-band from BL(m) kHz to BH(m) kHz.\\
+  Therefore the specifications are :-\\
+  \begin{itemize}
+  \item Analog signal is bandlimited to 280 kHz.
+      \item Pass-band:  54 kHz to 129 kHz
+      \item Transition Band:  5 kHz on either side of pass-band
+      \item Stop-band:  0-49 kHz and 134-300 kHz  ($\because$ Sampling rate is 600 kHz)
+      \item  Tolerance:  0.15 in magnitude for both Pass-band and Stop-band
+      \item Pass-band Nature:  Monotonic 
+      \item Stop-band Nature:  Monotonic
+      \item \textbf{Note: For the IIR Filter, the pass-band magnitude 
+response must lie between 1 and 0.85. 
+}
+  \end{itemize}
+  \subsection{ Normalized Digital Filter Specifications}
+  Sampling Rate $\Omega_{s}$= 600 kHz\\
+  In the normalized frequency axis, sampling rate corresponds to $2\pi$\\
+  Thus, any frequency($\Omega$) up-to 300 kHz ($\frac{Sampling Rate}{2}$) can be represented on the normalized axis($\omega$) as :-\\
+  \begin{equation*}
+      \omega=\frac{\Omega \cdot 2\pi}{\Omega_{s}}
+  \end{equation*}
+\newpage
+  Therefore the corresponding normalized discrete filter specifications are :-\\
+  \begin{itemize}
+      \item Pass-band: $0.18\pi$ to $0.43\pi$
+      \item Transition Band:  $\frac{\pi}{60}$ on either side of pass-band
+      \item Stop-band:  0 to $\frac{49\pi}{300}$ and $\frac{67\pi}{150}$ to $\pi$
+      \item Tolerance:  0.15 in magnitude for both Pass-band and Stop-band
+      \item Pass-band Nature:  Monotonic
+      \item Stop-band Nature:  Monotonic
+  \end{itemize}
+  \subsection{Analog filter specifications for Band-pass analog filter using Bi-linear Transformation}
+  The bi-linear transformation is given as :-\\
+  \begin{equation*}
+      \Omega=tan(\frac{\omega}{2})
+  \end{equation*}
+  Applying the Bi-linear transform to the frequencies at the band-edges, we get :-\\
+  
+  \begin{center}
+      \begin{tabular}{|c|c|}
+      \hline
+      $\omega$ & $\Omega$\\
+      \hline
+          0 &0  \\
+          $\frac{49\pi}{300}$ & 0.2623451\\
+          $0.18\pi$ & 0.290527\\
+          $0.43\pi$ & 0.8011511\\
+          $\frac{67\pi}{150}$ & 0.84506552\\
+          $\pi$ & $\infty$\\
+          \hline
+      \end{tabular}
+  \end{center}
+  Therefore the corresponding analog filter specifications for the same type of analog filter using the bi-linear transformation are :-\\
+  \begin{itemize}
+      \item Pass-band:  0.290527($\Omega_{P1}$) to 0.8011511($\Omega_{P2}$)
+      \item Transition Band:  0.2623451 to 0.290527 $\&$ 0.8011511 to 0.84506552
+      \item Stop-band:  0 to 0.2623451($\Omega_{S1}$) and 0.84506552($\Omega_{S2}$) to $\infty$
+      \item Tolerance:  0.15 in magnitude for both Pass-band and Stop-band
+      \item Pass-band Nature:  Monotonic
+      \item Stop-band Nature:  Monotonic
+  \end{itemize}
+  \newpage
+  \subsection{Frequency Transformation & Relevant Parameters}
+  We need to transform a Band-Pass analog filter to a Low-pass analog filter.  We require two parameters in such a case.  We can make use of the Band-pass transformation which is given as :-
+  \begin{equation*}
+      \Omega_{L}=\Omega_{P} \cdot \frac{\Omega^{2}-\Omega^{2}_{o}}{B \cdot \Omega}
+  \end{equation*}
+  Here $\Omega_{P}$ is the pass-band edge of Low-pass filter and generally we take $\Omega_{P}$=1. If we take $\Omega_{P}$=1 in that case equation will become
+  \begin{equation*}
+      \Omega_{L}=\frac{\Omega^{2}-\Omega^{2}_{o}}{B \cdot \Omega}
+  \end{equation*}
+  Also Note that:
+  \begin{equation*}
+      \Omega_{L}(-\Omega)=-\Omega_{L}(\Omega)
+  \end{equation*}
+  Thus if we know $\Omega_{L}(\Omega)$ we also know $\Omega_{L}(-\Omega)$.Therefore no need to specify the values of $\Omega_{L}(\Omega)$ for negative values of $\Omega$ in table\\
+  The two parameters in the above equation are B and $\Omega_{o}$.  They can be determined using the specifications of the band-pass analog filter using the following relations :-
+  \begin{equation*}
+      \Omega_{o}=\sqrt{\Omega_{P1} \cdot \Omega_{P2}}=\sqrt{0.290527*0.8011511} \approx 0.482448
+  \end{equation*}
+  Note that,
+  \begin{equation*}
+      \Omega_{o}\in (\Omega_{P1},\Omega_{P2})
+  \end{equation*}
+  \begin{equation*}
+      B=\Omega_{P2}-\Omega_{P1}=0.8011511-0.290527 \approx 0.5106241
+  \end{equation*}
+  
+  \begin{center}
+      \begin{tabular}{|c|c|}
+      \hline
+           $\Omega$&$\Omega_{L}$  \\
+           \hline
+          $0^{+}$ &$-\infty$\\ 
+          0.2623451($\Omega_{S1}$) & -1.2237329($\Omega_{L_{S1}}$)\\
+          0.290527($\Omega_{P1}$) & -1($\Omega_{L_{P1}}$)\\
+          0.482448($\Omega_{o}$) & 0\\
+           0.8011511($\Omega_{P2}$) & 1($\Omega_{L_{P2}}$)\\
+           0.84506552($\Omega_{S2}$) & 1.115568($\Omega_{L_{S2}})$\\
+           $\infty$ & $\infty$\\
+          \hline
+      \end{tabular}
+  \end{center}
+  \subsection{ Frequency Transformed Lowpass Analog Filter Specifications}
+  \begin{itemize}
+      \item Pass-band Edge:  1 ($\Omega_{L_{P}}$)
+      \item Stop-band Edge:  min(abs($\Omega_{L_{S1}}$),abs($\Omega_{L_{S2}}$)) = min(1.22373433, 1.115568) = 1.115568 ($\Omega_{L_{S}}$)
+      \item Tolerance:  0.15 in magnitude for both Pass-band and Stop-band
+      \item Pass-band Nature:  Monotonic
+      \item Stop-band Nature:  Monotonic
+  \end{itemize}
+  \newpage
+  \subsection{ Analog Low-pass Transfer Function}
+  We need an Analog Filter which has a monotonic pass-band and a monotonic stop-band.  Therefore we need to design using the Butterworth approximation.  Since the tolerance($\delta$) in both pass-band and stop-band is 0.15, we define two new quantities in the following way :-
+  \begin{equation*}
+      D_{1}=\frac{1}{(1-\delta)^{2}}-1=\frac{1}{0.85^{2}}-1=0.3841
+  \end{equation*}
+  \begin{equation*}
+      D_{2}=\frac{1}{\delta^{2}}-1=\frac{1}{0.15^{2}}-1=43.44
+  \end{equation*}
+  \begin{equation*}
+      N_{min}=\ceil{\frac{ln(\sqrt{\frac{D_{2}}{D_{1}}})}{ln(\Omega_{L_{S}}/\Omega_{L_{P}})}}=\ceil{21.617}=22
+  \end{equation*}
+  The cut-off frequency($\Omega_{c}$) of the Analog LPF should satisfy the following constraint :-\\
+  \begin{equation*}
+      \frac{\Omega_{P}}{D_{1}^{\frac{1}{2N}}} \leq \Omega_{c} \leq \frac{\Omega_{S}}{D_{2}^{\frac{1}{2N}}}
+  \end{equation*}
+  \begin{equation*}
+      \frac{1}{0.3841^{\frac{1}{44}}} \leq \Omega_{C} \leq \frac{1.115568}{43.44^{\frac{1}{44}}}
+  \end{equation*}
+  \begin{equation*}
+      1.021985851 \leq \Omega_{C} \leq 1.02393
+  \end{equation*}
+  Thus we can choose the value of $\Omega_{C}$ to be 1.023\\
+  Now, the poles of the transfer function can be obtained by solving the equation :-\\
+  \begin{equation*}
+      1+(\frac{s}{j \cdot \Omega_{C}})^{2N}= 1+(\frac{s}{j 1.023 })^{44}=0
+  \end{equation*}
+  Solving  for  the  roots(using  Wolfram)  we  get  :-  Note  that  the  above  figure  shows  the  poles  of  the\\
+  \begin{center}
+      \begin{figure}[h!]
+          \centering
+          \includegraphics{low-pass.png}
+          \caption{Poles of Magnitude Plot of Analog LPF}
+          \label{fig:my_label}
+      \end{figure}
+  \end{center}
+  \newpage
+  In order to get a stable low-pass-filter we must take those poles who are exist in Left-Half-Plane and using them we can find the stable transfer function of the Analog Low-Pass-Filter.\\\\
+  Here below poles of the low-pass-filter that exist in LHP are listed and founded using \textbf{python programming language}.\\
+  \begin{equation*}
+      p1=-0.0729799844128146 + 1.02039351324629*i
+  \end{equation*}
+  \begin{equation*}
+      p2=-0.217454291212695 + 0.999621243888496*i
+  \end{equation*}
+  \begin{equation*}
+      p3=-0.357501855729877 + 0.958499568674756*i
+  \end{equation*}
+  \begin{equation*}
+      p4=-0.490271713414618 + 0.897865606327302*i
+  \end{equation*}
+  \begin{equation*}
+      p5=-0.613061052841108 + 0.818953689465621*i
+  \end{equation*}
+  \begin{equation*}
+      p6=-0.723370237153838 + 0.723370237153838*i
+  \end{equation*}
+  \begin{equation*}
+      p7=-0.818953689465621 + 0.613061052841108*i
+  \end{equation*}
+  \begin{equation*}
+      p8=-0.897865606327302 + 0.490271713414618*i
+  \end{equation*}
+  \begin{equation*}
+      p9=-0.958499568674756 + 0.357501855729878*i
+  \end{equation*}
+  \begin{equation*}
+      p10=-0.999621243888496 + 0.217454291212696*i
+  \end{equation*}
+  \begin{equation*}
+      p11=-1.02039351324629 + 0.0729799844128148*i
+  \end{equation*}
+  \begin{equation*}
+      p12=-1.02039351324629 - 0.0729799844128145*i
+  \end{equation*}
+  \begin{equation*}
+      p13=-0.999621243888496 - 0.217454291212695*i
+  \end{equation*}
+  \begin{equation*}
+      p14=-0.958499568674756 - 0.357501855729878*i
+  \end{equation*}
+  \begin{equation*}
+      p15=-0.897865606327303 - 0.490271713414618*i
+  \end{equation*}
+  \begin{equation*}
+      p16=-0.818953689465621 - 0.613061052841108*i
+  \end{equation*}
+  \begin{equation*}
+      p17=-0.723370237153838 - 0.723370237153838*i
+  \end{equation*}
+  \begin{equation*}
+      p18=-0.613061052841108 - 0.818953689465621*i
+  \end{equation*}
+  \begin{equation*}
+      p19=-0.490271713414618 - 0.897865606327303*i
+  \end{equation*}
+  \begin{equation*}
+      p20=-0.357501855729878 - 0.958499568674756*i
+  \end{equation*}
+  \begin{equation*}
+      p21=-0.217454291212696 - 0.999621243888496*i
+  \end{equation*}
+  \begin{equation*}
+      p22=-0.0729799844128153 - 1.02039351324629*i
+  \end{equation*}
+
+  Using the above poles which are in the left half plane we can write the Analog Low-pass Transfer Function as :-\\
+  \begin{equation*}
+      H_{analog,LPF}(s_{L})=\frac{\Omega_{C}^{22}}{\prod_{i=1}^{22} (s_{L}-p_{i})}
+  \end{equation*}
+  \begin{equation*}
+      H_{analog,LPF}(s_{L})=\frac{1.649164364}{\prod_{i=1}^{22} (s_{L}-p_{i})}
+  \end{equation*}
+  Since Denominator of the low pass filter contains lots of terms and they are unable to fit let's define $D_{N_{s}}=D_{22_{s}}$   s.t.
+  \begin{equation*}
+      H_{analog,LPF}(s_{L})=\frac{1.649164364}{D_{N_{s}}}=\frac{1.649164364}{D_{22_{s}}}
+  \end{equation*}
+  \begin{table}[h!]
+  \begin{tabular}{|c|c|c|c|}
+  \hline 
+      Degree & $s^{22}$ &$s^{21}$ &$s^{20}$  \\
+      \hline 
+        Coefficient&1 &14.34 &102.817 \\
+        \hline \hline 
+         Degree & $s^{19}$ &$s^{18}$ &$s^{17}$  \\
+      \hline 
+        Coefficient&489.7846 & 1737.8152& 4881.1073\\
+        \hline \hline 
+         Degree & $s^{16}$ &$s^{15}$ &$s^{14}$  \\
+      \hline 
+        Coefficient&11262.32587 &21867.958822 & 36317.06574\\
+        \hline \hline 
+         Degree & $s^{13}$ &$s^{12}$ &$s^{11}$  \\
+      \hline 
+        Coefficient& 52153.70833&65222.221524 & 71312.24847\\
+        \hline \hline 
+         Degree & $s^{10}$ &$s^{9}$ &$s^{8}$  \\
+      \hline 
+        Coefficient&68256.94627 & 57119.9382& 41625.988\\
+        \hline \hline 
+         Degree & $s^{7}$ &$s^{6}$ &$s^{5}$  \\
+      \hline 
+        Coefficient&26230.9076 & 14137.8844& 6412.47906\\
+        \hline \hline 
+         Degree & $s^{4}$ &$s^{3}$ &$s^{2}$  \\
+      \hline 
+        Coefficient& 2389.2548&704.717877 &154.82 \\
+        \hline \hline 
+         Degree & $s^{1}$ &$s^{0}$ &$-$  \\
+      \hline 
+        Coefficient&22.5975 &1.6491644 &- \\
+        \hline \hline 
+  \end{tabular}
+  \caption{Coefficients of $D_{22_{S}}$ Polynomial}
+\label{table:1}
+\end{table}
+  
+  %\newpage
+  I found $D_{22_{s}}$ using \textbf{python programming language}. Since  $D_{22_{s}}$ is a very big equation and unable to fit in  one line and that's why I tabulate the 
+  coefficients.
+ \subsection{Analog Band-pass Transfer Function}
+ The transformation equation is given by :-\\
+ \begin{equation*}
+     s_{L}=\frac{(s^{2}+\Omega_{o}^{2})}{B\cdot s}
+ \end{equation*}
+ Substituting the values of the parameters B( 0.5106241) and $\Omega_{o}$(0.482448), we get :-
+ \begin{equation*}
+       s_{L}=\frac{(s^{2}+0.2327561)}{ 0.5106241  \cdot s}
+ \end{equation*}
+
+Substituting  this  value  into $H_{analog,LPF}(s_{L})$  we  get $H_{analog,BPF}(s)$.   It  can  be  written  in  the  form $\frac{N(s)}{D(s)}$ where the coefficients of the polynomials N(s) and D(s) are given as :-\\
+\begin{equation}
+    N(s)=6.24442892443761 \cdot 10^{-7} \cdot s^{22}
+\end{equation}
+
+Except coefficient $s^{22}$ all other coefficients of other powers of s in N(s) are all 0.\\\\
+$N(s)$ and D(s) are determined using \textbf{python programming language}\\\\
+Here below coefficients of D(s) are tabulated.\\
+\begin{table}[h!]
+  \begin{tabular}{|c|c|c|c|}
+  \hline 
+      Degree & $s^{44}$ &$s^{43}$ &$s^{42}$  \\
+      \hline 
+        Coefficient&1 &7.322322 &31.93 \\
+        \hline \hline 
+         Degree & $s^{41}$ &$s^{40}$ &$s^{39}$  \\
+      \hline 
+        Coefficient&100.9998 & 255.453176& 541.1274\\
+        \hline \hline 
+         Degree & $s^{38}$ &$s^{37}$ &$s^{36}$  \\
+      \hline 
+        Coefficient&989.9730746 &1595.295151 & 2297.4161547\\
+        \hline \hline 
+         Degree & $s^{35}$ &$s^{34}$ &$s^{33}$  \\
+      \hline 
+        Coefficient& 2987.9664&3538.2185 & 3838.7419146\\
+        \hline \hline 
+         Degree & $s^{32}$ &$s^{31}$ &$s^{30}$  \\
+      \hline 
+        Coefficient&3835.0148 & 3542.00888& 3034.1885\\
+        \hline \hline 
+         Degree & $s^{29}$ &$s^{28}$ &$s^{27}$  \\
+      \hline 
+        Coefficient&2416.9967966 & 1794.19267& 1243.242026\\
+        \hline \hline 
+         Degree & $s^{26}$ &$s^{25}$ &$s^{24}$  \\
+      \hline 
+        Coefficient& 805.233&487.9982424 &276.9392645 \\
+        \hline \hline 
+         Degree & $s^{23}$ &$s^{22}$ &$s^{21}$  \\
+      \hline 
+        Coefficient&147.249139 &73.377199 &34.27313543 \\
+        \hline \hline 
+ 
+      Degree & $s^{20}$& $s^{19}$ &$s^{18}$\\
+      \hline 
+        Coefficient&15.003296012 &6.15349 &2.36333809 \\
+        \hline \hline 
+         Degree &$s^{17}$ & $s^{16}$ &$s^{15}$ \\
+      \hline 
+        Coefficient&0.849299837 & 0.28528275& 0.08945066\\
+        \hline \hline 
+         Degree &$s^{14}$& $s^{13}$ &$s^{12}$   \\
+      \hline 
+        Coefficient&0.026136722455 &0.00710165& 0.00178968979\\
+        \hline \hline 
+         Degree &$s^{11}$ & $s^{10}$ &$s^{9}$  \\
+      \hline 
+        Coefficient& 0.000416966&8.9453535262 $\cdot 10^{-5}$ & 1.75828650 $\cdot 10^{-5}$\\
+        \hline \hline 
+         Degree &$s^{8}$ & $s^{7}$ &$s^{6}$ \\
+      \hline 
+        Coefficient&3.1466952 $\cdot 10^{-6}$& 5.085774734 $\cdot 10^{-7}$& 7.3458242 $\cdot 10^{-8}$\\
+        \hline \hline 
+         Degree  &$s^{5}$ & $s^{4}$ & $s^{3}$ \\
+      \hline 
+        Coefficient&9.34582734 $\cdot 10^{-9}$ & 1.02690577$\cdot 10^{-9}$& 9.450201648$\cdot 10^{-11}$\\
+        \hline \hline 
+         Degree  &$s^{2}$& $s^{1}$ &$s^{0}$  \\
+      \hline 
+        Coefficient& 6.95351616 $\cdot 10^{-12}$&3.71168673$\cdot 10^{-13}$ &1.17984125118118 $\cdot 10^{-14}$\\
+        \hline \hline 
+         
+  \end{tabular}
+  \caption{Coefficients of $D_{S}$ Polynomial}
+\label{table:1}
+\end{table}
+  \newpage
+ \subsection{Discrete Time Filter Transfer Function}
+ To transform the analog domain transfer function into the discrete domain, we need to make use of the Bi-linear Transformation which is given as :-
+ \begin{equation*}
+     s=\frac{1-z^{-1}}{1+z^{-1}}=\frac{z-1}{z+1}
+ \end{equation*}
+ Using  above  equation  we  get $H_{discrete,BPF}(z)$  from $H_{analog,BPF}(s)$.\\
+ Let assume that\\
+ \begin{equation*}
+     H_{discrete,BPF}(Z)=H_{analog,BPF}(s)|_{s=\frac{z-1}{z+1}}
+ \end{equation*}
+ \begin{equation*}
+     H_{discrete,BPF}=\frac{N_{D}(z)}{D_{D}(z)}
+ \end{equation*}
+ \newpage
+ Here below coefficients of $N_{D}(z)$ are tabulated.\\
+ Note that 1e-x=$10^{-x}$.
+\begin{table}[h!]
+  \begin{tabular}{|c|c|c|c|}
+  \hline 
+      Degree & $z^{44}$ &$z^{43}$ &$z^{42}$  \\
+      \hline 
+        Coefficient&6.24445954828666e-7&0 &- 1.37378110062306e-5\\
+        \hline \hline 
+         Degree & $z^{41}$ &$z^{40}$ &$z^{39}$  \\
+      \hline 
+        Coefficient&0& 0.000144247015565422&0\\
+        \hline \hline 
+         Degree & $z^{38}$ &$z^{37}$ &$z^{36}$  \\
+      \hline 
+        Coefficient&- 0.000961646770436145 &0& 0.00456782215957169\\
+        \hline \hline 
+         Degree & $z^{35}$ &$z^{34}$ &$z^{33}$  \\
+      \hline 
+        Coefficient& 0& - 0.0164441597744581 &0\\
+        \hline \hline 
+         Degree & $z^{32}$ &$z^{31}$ &$z^{30}$  \\
+      \hline 
+        Coefficient&0.0465917860276312&0& - 0.1064955109203\\
+        \hline \hline 
+         Degree & $z^{29}$ &$z^{28}$ &$z^{27}$  \\
+      \hline 
+        Coefficient&0& 0.199679082975562& 0\\
+        \hline \hline 
+         Degree & $z^{26}$ &$z^{25}$ &$z^{24}$  \\
+      \hline 
+        Coefficient& - 0.310611906850875&0&0.403795478906137 \\
+        \hline \hline 
+         Degree & $z^{23}$ &$z^{22}$ &$z^{21}$  \\
+      \hline 
+        Coefficient&0&- 0.440504158806695 &0 \\
+        \hline \hline 
+ 
+      Degree & $z^{20}$& $z^{19}$ &$z^{18}$\\
+      \hline 
+        Coefficient&0.403795478906137&0&- 0.310611906850875 \\
+        \hline \hline 
+         Degree &$z^{17}$ & $z^{16}$ &$z^{15}$ \\
+      \hline 
+        Coefficient&0 & 0.199679082975562& 0\\
+        \hline \hline 
+         Degree &$z^{14}$& $z^{13}$ &$z^{12}$   \\
+      \hline 
+        Coefficient&- 0.1064955109203&0& 0.0465917860276312\\
+        \hline \hline 
+         Degree &$z^{11}$ & $z^{10}$ &$z^{9}$  \\
+      \hline 
+        Coefficient& 0&- 0.0164441597744581&0\\
+        \hline \hline 
+         Degree &$z^{8}$ & $z^{7}$ &$z^{6}$ \\
+      \hline 
+        Coefficient&0.00456782215957169 & 0& - 0.000961646770436145\\
+        \hline \hline 
+         Degree  &$z^{5}$ & $z^{4}$ & $z^{3}$ \\
+      \hline 
+        Coefficient&0 & 0.000144247015565422& 0\\
+        \hline \hline 
+         Degree  &$z^{2}$& $z^{1}$ &$z^{0}$  \\
+      \hline 
+        Coefficient& - 1.37378110062306e-5&0&6.24445954828666e-7\\
+        \hline \hline 
+         
+  \end{tabular}
+  \caption{Coefficients of $N_{D}(z)$ Polynomial}
+\label{table:1}
+\end{table}
+
+Since there is a term $(z^{2}-1)$ in multiplication in numerator while we try $H_{discrete,BPF}(z)$, that's why coefficient of every odd power of $z$ in numerator is zero. 
+ \newpage
+ Here below coefficients of $D_{D}(z)$ are tabulated.\\
+\begin{table}[h!]
+  \begin{tabular}{|c|c|c|c|}
+  \hline 
+      Degree & $z^{44}$ &$z^{43}$ &$z^{42}$  \\
+      \hline 
+        Coefficient&33900.88951 &-691361.0442769 &7116528.726635\\
+        \hline \hline 
+         Degree & $z^{41}$ &$z^{40}$ &$z^{39}$  \\
+      \hline 
+        Coefficient&-49173994.703179 & 256051476.8479& - 1069674897.541\\
+        \hline \hline 
+         Degree & $z^{38}$ &$z^{37}$ &$z^{36}$  \\
+      \hline 
+        Coefficient&3728149704.3183 &- 11132566286.0075 & 29030826235.1118\\
+        \hline \hline 
+         Degree & $z^{35}$ &$z^{34}$ &$z^{33}$  \\
+      \hline 
+        Coefficient& - 67065452206.9194&138771692676.999 & - 259438321811.497\\
+        \hline \hline 
+         Degree & $z^{32}$ &$z^{31}$ &$z^{30}$  \\
+      \hline 
+        Coefficient&441278263199.564& - 686710058849.094& 982203444371.683\\
+        \hline \hline 
+         Degree & $z^{29}$ &$z^{28}$ &$z^{27}$  \\
+      \hline 
+        Coefficient&- 1296037251742.13 & 1582497821362.31& - 1792456466617.92\\
+        \hline \hline 
+         Degree & $z^{26}$ &$z^{25}$ &$z^{24}$  \\
+      \hline 
+        Coefficient& 1887072266124.98&- 1849389266687.35 &1689133740259.28 \\
+        \hline \hline 
+         Degree & $z^{23}$ &$z^{22}$ &$z^{21}$  \\
+      \hline 
+        Coefficient&- 1438918941380.01&1143773708378.84 &- 848457479263.489 \\
+        \hline \hline 
+ 
+      Degree & $z^{20}$& $z^{19}$ &$z^{18}$\\
+      \hline 
+        Coefficient&587249623715.181&- 379048594210.214&227970417643.947 \\
+        \hline \hline 
+         Degree &$z^{17}$ & $z^{16}$ &$z^{15}$ \\
+      \hline 
+        Coefficient&- 127600312044.117 & 66362918224.0588& - 32005477655.8791\\
+        \hline \hline 
+         Degree &$z^{14}$& $z^{13}$ &$z^{12}$   \\
+      \hline 
+        Coefficient&14277784324.5976&- 5873552455.26006& 2219815867.0222\\
+        \hline \hline 
+         Degree &$z^{11}$ & $z^{10}$ &$z^{9}$  \\
+      \hline 
+        Coefficient& - 767229235.326936&241156030.996415 & - 68461057.0095429\\
+        \hline \hline 
+         Degree &$z^{8}$ & $z^{7}$ &$z^{6}$ \\
+      \hline 
+        Coefficient&17403206.9788258 & - 3918528.69527785& 770531.918894648\\
+        \hline \hline 
+         Degree  &$z^{5}$ & $z^{4}$ & $z^{3}$ \\
+      \hline 
+        Coefficient&- 129849.500566875 & 18267.5013295086& - 2064.08614248513\\
+        \hline \hline 
+         Degree  &$z^{2}$& $z^{1}$ &$z^{0}$  \\
+      \hline 
+        Coefficient& 176.058807199611&- 10.1073102102714&0.294022720126309\\
+        \hline \hline 
+         
+  \end{tabular}
+  \caption{Coefficients of $D_{D}(z)$ Polynomial}
+\label{table:1}
+\end{table}
+
+Since there is positive powers of z in numerator and denominator. Therefore in order to convert them into delay terms i.e. $z^{-1}$ we need to divide denominator and numerator by $z^{44}$. After doing this we will get new tables and these tables are given below.
+\begin{equation*}
+     H_{discrete,BPF}=z^{44-44}*\frac{N_{D}(z^{-1})}{D_{D}(z^{-1})}=\frac{N_{D}(z^{-1})}{D_{D}(z^{-1})}
+ \end{equation*}
+ \newpage
+ Here below coefficients of $N_{D}(z^{-1})$ are tabulated.\\
+\begin{table}[h!]
+  \begin{tabular}{|c|c|c|c|}
+  \hline 
+      Degree & $z^{0}$ &$z^{-1}$ &$z^{-2}$  \\
+      \hline 
+        Coefficient&6.24445954828666e-7&0 &- 1.37378110062306e-5\\
+        \hline \hline 
+         Degree & $z^{-3}$ &$z^{-4}$ &$z^{-5}$  \\
+      \hline 
+        Coefficient&0& 0.000144247015565422&0\\
+        \hline \hline 
+         Degree & $z^{-6}$ &$z^{-7}$ &$z^{-8}$  \\
+      \hline 
+        Coefficient&- 0.000961646770436145 &0& 0.00456782215957169\\
+        \hline \hline 
+         Degree & $z^{-9}$ &$z^{-10}$ &$z^{-11}$  \\
+      \hline 
+        Coefficient& 0& - 0.0164441597744581 &0\\
+        \hline \hline 
+         Degree & $z^{-12}$ &$z^{-13}$ &$z^{-14}$  \\
+      \hline 
+        Coefficient&0.0465917860276312&0& - 0.1064955109203\\
+        \hline \hline 
+         Degree & $z^{-15}$ &$z^{-16}$ &$z^{-17}$  \\
+      \hline 
+        Coefficient&0& 0.199679082975562& 0\\
+        \hline \hline 
+         Degree & $z^{-18}$ &$z^{-19}$ &$z^{-20}$  \\
+      \hline 
+        Coefficient& - 0.310611906850875&0&0.403795478906137 \\
+        \hline \hline 
+         Degree & $z^{-21}$ &$z^{-22}$ &$z^{-23}$  \\
+      \hline 
+        Coefficient&0&- 0.440504158806695 &0 \\
+        \hline \hline 
+ 
+      Degree & $z^{-24}$& $z^{-25}$ &$z^{-26}$\\
+      \hline 
+        Coefficient&0.403795478906137&0&- 0.310611906850875 \\
+        \hline \hline 
+         Degree &$z^{-27}$ & $z^{-28}$ &$z^{-29}$ \\
+      \hline 
+        Coefficient&0 & 0.199679082975562& 0\\
+        \hline \hline 
+         Degree &$z^{-30}$& $z^{-31}$ &$z^{-32}$   \\
+      \hline 
+        Coefficient&- 0.1064955109203&0& 0.0465917860276312\\
+        \hline \hline 
+         Degree &$z^{-33}$ & $z^{-34}$ &$z^{-35}$  \\
+      \hline 
+        Coefficient& 0&- 0.0164441597744581&0\\
+        \hline \hline 
+         Degree &$z^{-36}$ & $z^{-37}$ &$z^{-38}$ \\
+      \hline 
+        Coefficient&0.00456782215957169 & 0& - 0.000961646770436145\\
+        \hline \hline 
+         Degree  &$z^{-39}$ & $z^{-40}$ & $z^{-41}$ \\
+      \hline 
+        Coefficient&0 & 0.000144247015565422& 0\\
+        \hline \hline 
+         Degree  &$z^{-42}$& $z^{-43}$ &$z^{-44}$  \\
+      \hline 
+        Coefficient& - 1.37378110062306e-5&0&6.24445954828666e-7\\
+        \hline \hline 
+         
+  \end{tabular}
+  \caption{Coefficients of $N_{D}(z^{-1})$ Polynomial}
+\label{table:1}
+\end{table}
+
+Since there is a term $z^{-2}*(z^{2}-1)$ in multiplication in numerator while we try $H_{discrete,BPF}(z)$, that's why coefficient of every odd power of $z^{-1}$ in numerator is zero. 
+ \newpage
+ Here below coefficients of $D_{D}(z^{-1})$ are tabulated.\\
+\begin{table}[h!]
+  \begin{tabular}{|c|c|c|c|}
+  \hline 
+      Degree & $z^{0}$ &$z^{-1}$ &$z^{-2}$ \\
+      \hline 
+        Coefficient&33900.88951 &-691361.0442769 &7116528.726635\\
+        \hline \hline 
+         Degree & $z^{-3}$ &$z^{-4}$ &$z^{-5}$  \\
+      \hline 
+        Coefficient&-49173994.703179 & 256051476.8479& - 1069674897.541\\
+        \hline \hline 
+         Degree & $z^{-6}$ &$z^{-7}$ &$z^{-8}$  \\
+      \hline 
+        Coefficient&3728149704.3183 &- 11132566286.0075 & 29030826235.1118\\
+        \hline \hline 
+         Degree & $z^{-9}$ &$z^{-10}$ &$z^{-11}$  \\
+      \hline 
+        Coefficient& - 67065452206.9194&138771692676.999 & - 259438321811.497\\
+        \hline \hline 
+         Degree & $z^{-12}$ &$z^{-13}$ &$z^{-14}$  \\
+      \hline 
+        Coefficient&441278263199.564& - 686710058849.094& 982203444371.683\\
+        \hline \hline 
+         Degree &$z^{-15}$ &$z^{-16}$ &$z^{-17}$ \\
+      \hline 
+        Coefficient&- 1296037251742.13 & 1582497821362.31& - 1792456466617.92\\
+        \hline \hline 
+         Degree & $z^{-18}$ &$z^{-19}$ &$z^{-20}$  \\
+      \hline 
+        Coefficient& 1887072266124.98&- 1849389266687.35 &1689133740259.28 \\
+        \hline \hline 
+         Degree & $z^{-21}$ &$z^{-22}$ &$z^{-23}$  \\
+      \hline 
+        Coefficient&- 1438918941380.01&1143773708378.84 &- 848457479263.489 \\
+        \hline \hline 
+ 
+      Degree & $z^{-24}$& $z^{-25}$ &$z^{-26}$\\
+      \hline 
+        Coefficient&587249623715.181&- 379048594210.214&227970417643.947 \\
+        \hline \hline 
+         Degree &$z^{-27}$ & $z^{-28}$ &$z^{-29}$ \\
+      \hline 
+        Coefficient&- 127600312044.117 & 66362918224.0588& - 32005477655.8791\\
+        \hline \hline 
+         Degree &$z^{-30}$& $z^{-31}$ &$z^{-32}$   \\
+      \hline 
+        Coefficient&14277784324.5976&- 5873552455.26006& 2219815867.0222\\
+        \hline \hline 
+         Degree &$z^{-33}$ & $z^{-34}$ &$z^{-35}$ \\
+      \hline 
+        Coefficient& - 767229235.326936&241156030.996415 & - 68461057.0095429\\
+        \hline \hline 
+         Degree &$z^{-36}$ & $z^{-37}$ &$z^{-38}$ \\
+      \hline 
+        Coefficient&17403206.9788258 & - 3918528.69527785& 770531.918894648\\
+        \hline \hline 
+         Degree  &$z^{-39}$ & $z^{-40}$ & $z^{-41}$ \\
+      \hline 
+        Coefficient&- 129849.500566875 & 18267.5013295086& - 2064.08614248513\\
+        \hline \hline 
+         Degree  &$z^{-42}$& $z^{-43}$ & $z^{-44}$   \\
+      \hline 
+        Coefficient& 176.058807199611&- 10.1073102102714&0.294022720126309\\
+        \hline \hline 
+         
+  \end{tabular}
+  \caption{Coefficients of $D_{D}(z^{-1})$ Polynomial}
+\label{table:1}
+\end{table}
+
+Since there are the delays of 44 units in both input and output, it is very hard to show realization $\rom{2}$ here.
+
+
+\section{Magnitude and Phase Response for Digital Band-pass Filter using Butter-Worth Approximation}
+I plot the phase response and magnitude response with respect to frequency on linear scale instead of classic scale log-scale because taking motivation from books I plot magnitude response on linear scale and instead of showing phase in continuous range it is shown in $[-\pi,\pi]$ to range.
+
+\subsection{Analog Butter-worth Low-pass}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{Lowpass.png}
+    \caption{Butter-worth Low-pass Filter Magnitude Response}
+    \label{fig:my_label}
+\end{figure}
+
+From the above plot we can see that pass-band and stop-band tolerances are satisfied. There is a red color dotted line that shows pass-band edges and blue color dotted line that shows stop-band edges of low-pass filter, and we can clearly see that tolerances criteria are satisfied as well as monotonic nature of pass-band and stop-band are also satisfied.\\
+Phase plot is provided below, as you can see that phase is not linear, or it is approximately linear. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{lowpass-phase.png}
+    \caption{Butter-worth Low-pass Filter Phase Response}
+    \label{fig:my_label}
+\end{figure}
+\subsection{Butter-worth Analog Band-pass Filter}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{Bandpass-filter.png}
+    \caption{Butter-worth Band-pass Filter Magnitude Response}
+    \label{fig:my_label}
+\end{figure}
+From the above plot we can see that pass-band and stop-band tolerances are satisfied.This also shown in the plot using dashed and dotted horizontal lines for the better view.Also phase is not linear(note that frequency is not at log scale), or we can say that it is approximately linear.
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{Bandpass-phase.png}
+    \caption{Butter-worth Band-pass Filter Phase Response}
+    \label{fig:my_label}
+\end{figure}
+
+\subsection{Un-normalized and Normalized Digital Bandpass Filter Magnitude and Phase Response(Desired One) using Butterworth Approximation}
+\subsubsection{Normalized Butterworth Digital Phase and Magnitude Response }
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{Butter_norm_mag.png}
+    \caption{Normalized Butterworth Digital Bandpass Filter Magnitude Response}
+    \label{fig:my_label}
+\end{figure}
+It is plotted on the unit circle i.e. at $|z|=1$. For this I very the angle $\omega$ from 0 to $2\pi$(which is the x-axis of our Magnitude-Response and Phase-Response plots of Digital-Band-Pass-Filter)  and then using $e^{j\omega}$ in expression I was able to find this filter output. Also we can see that it satisfies the criteria that is defined in the \textbf{Normalized Digital Filter Specifications}. Also we can make comment on phase is that it is not linear.
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{butter_normphase.png}
+    \caption{Normalized Butterworth Digital Bandpass Filter Phase Response}
+    \label{fig:my_label}
+\end{figure}
+
+I found the phase plot and magnitude plot using python.
+\subsubsection{Un-normalized Butterworth Digital Phase and Magnitude Response }
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{Butter_unnorm_mag.png}
+    \caption{Un-normalized Butterworth Digital Bandpass Filter Magnitude Response}
+    \label{fig:my_label}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{Butter_unnormphase.png}
+    \caption{Un-normalized Butterworth Digital Bandpass Filter Phase Response}
+    \label{fig:my_label}
+\end{figure}
+Note that for normalized and un-normalized for both magnitude and phase responses I plot them whole normalized sampling rate and sampling rate respectively.
+\newpage
+\section{FIR  Bandpass Filter }
+
+ 
+
+\subsection{Parameters calculation for FIR Bandpass Filter}
+The tolerance in both the stopband and passband is given to be 0.15. Since tolerance is 0.15 in passband, therefore magnitude response may vary in between $[0.85,1.15]$ in the passband of the FIR filter.\\
+Therefore $\delta$= 0.15 and we get the minimum stopband attenuation to be :-
+\begin{equation*}
+    A_{s}=-20\times log_{10}(\delta_{s})=-20\times log_{10}(0.15)=16.478174818886
+\end{equation*}
+Since A$<$21, we get $\beta $ to be 0 where $\beta$ is the shape parameter of Kaiser window.\\
+Now to estimate the window length required, we use the empirical formula for the lower bound on the window length.
+\begin{equation*}
+    N_{min} \geq \frac{A_{s}-8}{2\times 2.285 \times \triangle \omega_{T}}
+\end{equation*}
+Here $\triangle \omega_{T}$ is the normalized transition band length and $A_{s}$ is found above. Also normalized transition band length is mentioned in normalized parameters for bandpass filter. \\
+
+Now substituting the values we found,
+\begin{equation*}
+    N_{min} \geq \frac{8.47817481886}{4.57\times \frac{\pi}{60}} =35.4313373520263
+\end{equation*}
+Thus value of $N_{min}$ will be 36. Therefore minimum window length is $2\times N_{min}+1$=73.\\
+Thus Kaiser window length for FIR bandpass filter is,
+\begin{equation*}
+    Window length=73
+\end{equation*}
+The above $\textbf{Window length}$ gives a loose bound on the window length when the tolerance is not very stringent.  On successive trials in python or jupyter notebook,it was found that a window length of 93 is required to satisfy the required constraints.  Also, since 
+$\beta$ is 0, the window is actually a rectangular window.
+Since minimum window length is 93 to meet the required constraints, thus $N_{min}$ will be 46.\\
+The discrete time domain  coefficients i.e. coefficients of $h[n]$ were obtained by first generating the ideal impulse response samples for the same length as that of the window.  The Kaiser Window was generated using  a function that was defined by me in the code  and applied on the ideal impulse response samples.  For generating the ideal impulse response a separate function was made to generate the impulse response of Low-Pass filter.  It took the cutoff value and the number of samples as input argument.  The bandpass impulse response samples were generated as the difference between two low-pass filters as done in class.\\
+For these two low-pass filters we defined to passband edge frequencies such that,
+\begin{equation*}
+    \omega_{C1}=\frac{\omega_{P1}+\omega_{S1}}{2}
+\end{equation*}
+\begin{equation*}
+    \omega_{C2}=\frac{\omega_{P2}+\omega_{S2}}{2}
+\end{equation*}
+with relationships $\omega_{C2} > \omega_{C1},  \omega_{P2} > \omega_{P1},$  $\& $ $\omega_{S2} > \omega_{S1}$,
+
+These above equations should be true.\\
+Now let's find the coefficients of the FIR bandpass filter.\\
+Here below FIR bandpass filter time domain coefficients are tabulated using z-transform.\\
+\begin{table}[]
+    \centering
+    
+\begin{tabular}{|c|c|c|c|}
+\hline
+Degree & $ z^{ 0 } $ & $ z^{ -1 } $ & $ z^{ -2 }$  \\
+\hline
+Coefficient &  0.0056040743343556566 & 2.5915630737850877e-17 & 0.0014635207075729846 \\
+\hline \hline
+Degree & $ z^{ -3 } $ & $ z^{ -4 } $ & $ z^{ -5 }$  \\
+\hline
+Coefficient &  0.010292074792961405 & 0.011922984482865745 & 0.00024255634092659108 \\
+\hline \hline
+Degree & $ z^{ -6 } $ & $ z^{ -7 } $ & $ z^{ -8 }$  \\
+\hline
+Coefficient &  -0.01115086114715495 & -0.009077463740846153 & -0.0009717751635414374 \\
+\hline \hline
+Degree & $ z^{ -9 } $ & $ z^{ -10 } $ & $ z^{ -11 }$  \\
+\hline
+Coefficient &  -0.0022366905800384747 & -0.0103738145486587 & -0.008230530186980434 \\
+\hline \hline
+Degree & $ z^{ -12 } $ & $ z^{ -13 } $ & $ z^{ -14 }$  \\
+\hline
+Coefficient &  0.007395504661405175 & 0.017966109002986203 & 0.010777361261026406 \\
+\hline \hline
+Degree & $ z^{ -15 } $ & $ z^{ -16 } $ & $ z^{ -17 }$  \\
+\hline
+Coefficient &  -0.0011769188516747569 & 8.834874115176436e-18 & 0.007891008891177186 \\
+\hline \hline
+Degree & $ z^{ -18 } $ & $ z^{ -19 } $ & $ z^{ -20 }$  \\
+\hline
+Coefficient &  0.0021176871154652225 & -0.0165858542818835 & -0.023764785641349342 \\
+\hline \hline
+Degree & $ z^{ -21 } $ & $ z^{ -22 } $ & $ z^{ -23 }$  \\
+\hline
+Coefficient &  -0.008439377362482568 & 0.008354337077827732 & 0.005748424189621681 \\
+\hline \hline
+Degree & $ z^{ -24 } $ & $ z^{ -25 } $ & $ z^{ -26 }$  \\
+\hline
+Coefficient &  -0.0036874910244681196 & 0.005239458538219944 & 0.026217246930635252 \\
+\hline \hline
+Degree & $ z^{ -27 } $ & $ z^{ -28 } $ & $ z^{ -29 }$  \\
+\hline
+Coefficient &  0.02664769416931332 & -0.0010565556460986683 & -0.023260061121321604 \\
+\hline \hline
+Degree & $ z^{ -30 } $ & $ z^{ -31 } $ & $ z^{ -32 }$  \\
+\hline
+Coefficient &  -0.015047071994234947 & 2.3559664307137163e-18 & -0.012231274196935161 \\
+\hline \hline
+Degree & $ z^{ -33 } $ & $ z^{ -34 } $ & $ z^{ -35 }$  \\
+\hline
+Coefficient &  -0.03617258565328419 & -0.024306937145401247 & 0.025321790875830252 \\
+\hline \hline
+Degree & $ z^{ -36 } $ & $ z^{ -37 } $ & $ z^{ -38 }$  \\
+\hline
+Coefficient &  0.05445411218412999 & 0.028934176162821897 & -0.0031002400883080486 \\
+\hline \hline
+Degree & $ z^{ -39 } $ & $ z^{ -40 } $ & $ z^{ -41 }$  \\
+\hline
+Coefficient &  0.01723342422200095 & 0.05368099615791335 & 0.008651353316685062 \\
+\hline \hline
+Degree & $ z^{ -42 } $ & $ z^{ -43 } $ & $ z^{ -44 }$  \\
+\hline
+Coefficient &  -0.1219592059040684 & -0.19466742282599805 & -0.08012857183620464 \\
+\hline \hline
+Degree & $ z^{ -45 } $ & $ z^{ -46 } $ & $ z^{ -47 }$  \\
+\hline
+Coefficient &  0.14888989869504285 & 0.26666666666666666 & 0.14888989869504285 \\
+\hline \hline
+Degree & $ z^{ -48 } $ & $ z^{ -49 } $ & $ z^{ -50 }$  \\
+\hline
+Coefficient &  -0.08012857183620464 & -0.19466742282599805 & -0.1219592059040684 \\
+\hline \hline
+Degree & $ z^{ -51 } $ & $ z^{ -52 } $ & $ z^{ -53 }$  \\
+\hline
+Coefficient &  0.008651353316685062 & 0.05368099615791335 & 0.01723342422200095 \\
+\hline \hline
+Degree & $ z^{ -54 } $ & $ z^{ -55 } $ & $ z^{ -56 }$  \\
+\hline
+Coefficient &  -0.0031002400883080486 & 0.028934176162821897 & 0.05445411218412999 \\
+\hline \hline
+Degree & $ z^{ -57 } $ & $ z^{ -58 } $ & $ z^{ -59 }$  \\
+\hline
+Coefficient &  0.025321790875830252 & -0.024306937145401247 & -0.03617258565328419 \\
+\hline \hline
+Degree & $ z^{ -60 } $ & $ z^{ -61 } $ & $ z^{ -62 }$  \\
+\hline
+Coefficient &  -0.012231274196935161 & 2.3559664307137163e-18 & -0.015047071994234947 \\
+\hline \hline
+\end{tabular}
+\caption{Coefficients of FIR Bandpass filter using Z-transform}
+\label{table:1}
+\end{table}
+\newpage 
+\begin{table}[]
+    \centering
+    
+\begin{tabular}{|c|c|c|c|}
+\hline 
+     Degree & $ z^{ -63 } $ & $ z^{ -64 } $ & $ z^{ -65 }$  \\
+\hline
+Coefficient &  -0.023260061121321604 & -0.0010565556460986683 & 0.02664769416931332 \\
+\hline \hline
+Degree & $ z^{ -66 } $ & $ z^{ -67 } $ & $ z^{ -68 }$  \\
+\hline
+Coefficient &  0.026217246930635252 & 0.005239458538219944 & -0.0036874910244681196 \\
+\hline \hline
+Degree & $ z^{ -69 } $ & $ z^{ -70 } $ & $ z^{ -71 }$  \\
+\hline
+Coefficient &  0.005748424189621681 & 0.008354337077827732 & -0.008439377362482568 \\
+\hline \hline
+Degree & $ z^{ -72 } $ & $ z^{ -73 } $ & $ z^{ -74 }$  \\
+\hline
+Coefficient &  -0.023764785641349342 & -0.0165858542818835 & 0.0021176871154652225 \\
+\hline \hline
+Degree & $ z^{ -75 } $ & $ z^{ -76 } $ & $ z^{ -77 }$  \\
+\hline
+Coefficient &  0.007891008891177186 & 8.834874115176436e-18 & -0.0011769188516747569 \\
+\hline \hline
+Degree & $ z^{ -78 } $ & $ z^{ -79 } $ & $ z^{ -80 }$  \\
+\hline
+Coefficient &  0.010777361261026406 & 0.017966109002986203 & 0.007395504661405175 \\
+\hline \hline
+Degree & $ z^{ -81 } $ & $ z^{ -82 } $ & $ z^{ -83 }$  \\
+\hline
+Coefficient &  -0.008230530186980434 & -0.0103738145486587 & -0.0022366905800384747 \\
+\hline \hline
+Degree & $ z^{ -84 } $ & $ z^{ -85 } $ & $ z^{ -86 }$  \\
+\hline
+Coefficient &  -0.0009717751635414374 & -0.009077463740846153 & -0.01115086114715495 \\
+\hline \hline
+Degree & $ z^{ -87 } $ & $ z^{ -88 } $ & $ z^{ -89 }$  \\
+\hline
+Coefficient &  0.00024255634092659108 & 0.011922984482865745 & 0.010292074792961405 \\
+\hline \hline
+Degree & $ z^{ -90 } $ & $ z^{ -91 } $ & $ z^{ -92 }$  \\
+\hline
+Coefficient &  0.0014635207075729846 & 2.5915630737850877e-17 & 0.0056040743343556566 \\
+\hline \hline
+\end{tabular}
+\caption{Coefficients of FIR Bandpass filter using Z-transform}
+\label{table:1}
+\end{table}
+
+Here note that coefficient of $z^{-n}$ provides us the $h[n]$ of the FIR filter and also note that $0 \leq n \leq 92$.\\
+In other words the time domain response of filter is, 
+\begin{equation*}
+    h[n]=
+    \begin{cases}
+      \text{coefficient of } z^{-n}, & \text{if}\ 0 \leq n \leq 92 \\
+      0, & \text{otherwise}
+    \end{cases}
+\end{equation*}
+We can find the coefficient of $z^{-n}$ using table that is mentioned above.
+\subsection{Magnitude and Phase Response of FIR Bandpass Filter}
+As we can see from IIR and FIR bandpass filters that for same filter specifications FIR has higher order or window length.\\
+From the plots mentioned below we can take a note that due to dependence of tolerances we are unable to reach maximum or minimum magnitude in passband.\\
+Phase response in the passband is strictly in linear and I plot them in between range of $[-\pi,\pi]$ .\\
+Unlike IIR filters in FIR filters don't satisfy given specifications for boundary values that was found using criteria. We need to increase the order in order to met the specifications.
+\subsubsection{On Normalized Axis Magnitude and Phase Response}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{FIR_BAND.png}
+    \caption{Normalized Magnitude Response of FIR Bandpass Filter}
+    \label{fig:my_label}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{FIR_bandpass_norm_phase1.png}
+    \caption{Normalized Phase Response of FIR Bandpass Filter}
+    \label{fig:my_label}
+\end{figure}
+
+\subsubsection{On Un-normalized Axis Magnitude and Phase Response}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{FIR_bandpass_unnorm_mag1.png}
+    \caption{Un-normalized Magnitude Response of FIR Bandpass Filter}
+    \label{fig:my_label}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{FIR_bandpass_unnorm.png}
+    \caption{Un-normalized Phase Response of FIR Bandpass Filter}
+    \label{fig:my_label}
+\end{figure}
+
+\newpage
+\section{Comparison between FIR and IIR Bandpass filters}
+Comparison between FIR and IIR bandpass filters on normalized and un-normalized axis will be the same. Thus I need to mention comparison just once for both axis. Thus I will do it for normalized one and same interpretation can be applied for  un-normalized one.\\
+I plot magnitude and phase responses on the whole normalized and un-normalized sampling rate.\\
+\subsection{On normalized axis}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{FIR_BUTTER_MAG_NORM.png}
+    \caption{Comparison between Normalized Magnitude Response of FIR and IIR  Bandpass Filter for same specifications }
+    \label{fig:my_label}
+\end{figure}
+\begin{itemize}
+    \item The primary disadvantage of FIR filters is that they often require a much higher filter order than IIR filters to achieve a given level of performance.
+    \item For IIR filter order is 22 while  for FIR filter it is 93 ( window length) for same specifications
+    \item  Compared to IIR filters, FIR filters sometimes have the disadvantage that they require more memory and/or calculation to achieve a given filter response characteristic.
+    \item Delay is more in FIR than IIR filter. 
+    \item We can't tolerances independently in FIR filters while we can do this in IIR filter.
+    \item  FIR has lower sensitivity than IIR filter.
+\end{itemize}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{FIR_BUTTER_PHASE_NORM.png}
+    \caption{Comparison between Normalized Phase Response of FIR and IIR  Bandpass Filter for same specifications }
+    \label{fig:my_label}
+\end{figure}
+\begin{itemize}
+    \item FIR filters have better phase response than IIR filters for the same specifications.
+    \item From the phase plot it can be accepted that FIR filter phase response is linear while IIR filter one is not.
+    \item FIR filter is always stable whereas IIR can be unstable.
+    \item FIR filter have only zeros, thus this is an advantage of FIR filter.
+   
+    \item FIR bandpass filter has higher order than IIR bandpass filter for same specification while FIR bandpass filter has better phase response than IIR bandpass phase response. This shows the trade-off. There is no free lunch, if you want to improve something you have to make some more compromises, you can't get anything free.
+    
+\end{itemize}
+\subsection{On un-normalized axis}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{FIR_BUTTER_MAG_UNNORM.png}
+    \caption{Comparison between Un-normalized Magnitude Response of FIR and IIR  Filters}
+    \label{fig:my_label}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{FIR_BUTTER_PHASE_UNNORM.png}
+    \caption{Comparison between Un-normalized Phase Response of FIR and IIR  Filters}
+    \label{fig:my_label}
+\end{figure}
+
+\newpage
+
+{\huge \textbf{Bandstop filters and their comparison}}
+
+\section{Chebyshev Band-stop Filter Design}
+\subsection{  Un-normalized Discrete Time Filter Specifications}
+Filter Number=13\\
+Since Filter number is $<=$80, m=13 and stop-band will be equiripple.\\
+Useful quantities that is required for Filter design $\Rightarrow$\\
+\begin{equation*}
+    q(m)=\ceil*{0.1\times m} -1=\ceil*{1.3} -1=2-1=1
+  \end{equation*}
+\begin{equation*}
+    r(m) = m - 10\times q(m) = 13 - 10\times1 = 3
+  \end{equation*}
+  \begin{equation*}
+      BL(m)=20+3\times q(m)+11\times r(m)=20+3\times1+11\times3=56
+  \end{equation*}
+  \begin{equation*}
+      BH(m)=BL(m)+40=56+40=96
+  \end{equation*}
+
+  The second filter is given to be a Band-stop-filter(in the problem statement) with stop-band from BL(m) kHz to BH(m) kHz.\\
+  Therefore the specifications are :-\\
+  \begin{itemize}
+  \item Analog signal is band-limited to 200 kHz.
+      \item Stop-band:  56 kHz to 96 kHz
+      \item Transition Band:  5 kHz on either side of stop-band
+      \item Pass-band:  0-51 kHz and 101-212.5 kHz  ($\because$ Sampling rate is 425 kHz)
+      \item  Tolerance:  0.15 in magnitude for both Pass-band and Stop-band
+      \item Pass-band Nature:   Equiripple 
+      \item Stop-band Nature:  Monotonic
+      \item \textbf{Note: For the IIR Filter, the pass-band magnitude 
+response must lie between 1 and 0.85. 
+}
+  \end{itemize}
+  \subsection{ Normalized Digital Filter Specifications}
+  Sampling Rate $\Omega_{s}$= 425 kHz\\
+  In the normalized frequency axis, sampling rate corresponds to $2\pi$\\
+  Thus, any frequency($\Omega$) up-to 212.5 kHz ($\frac{Sampling Rate}{2}$) can be represented on the normalized axis($\omega$) as :-\\
+  \begin{equation*}
+      \omega=\frac{\Omega \cdot 2\pi}{\Omega_{s}}
+  \end{equation*}
+\newpage
+  Therefore the corresponding normalized discrete filter specifications are :-\\
+  \begin{itemize}
+      \item Stop-band: $\frac{112\pi}{425}$ to $\frac{192\pi}{425}$
+      \item Transition Band:  $\frac{2\pi}{85}$ on either side of pass-band
+      \item Pass-band:  0 to $\frac{6\pi}{25}$ and $\frac{202\pi}{425}$ to $\pi$
+      \item Tolerance:  0.15 in magnitude for both Pass-band and Stop-band
+      \item Pass-band Nature:  Equiripple
+      \item Stop-band Nature:  Monotonic
+  \end{itemize}
+  \subsection{Analog filter specifications for Band-stop analog filter using Bi-linear Transformation}
+  The bi-linear transformation is given as :-\\
+  \begin{equation*}
+      \Omega=tan(\frac{\omega}{2})
+  \end{equation*}
+  Applying the Bi-linear transform to the frequencies at the band-edges, we get :-\\
+  
+  \begin{center}
+      \begin{tabular}{|c|c|}
+      \hline
+      $\omega$ & $\Omega$\\
+      \hline
+          0 &0  \\
+          $\frac{6\pi}{25}$ & 0.395928\\
+          $\frac{112\pi}{425}$ & 0.439337\\
+          $\frac{192\pi}{425}$ & 0.858886\\
+          $\frac{202\pi}{425}$ & 0.925248\\
+          $\pi$ & $\infty$\\
+          \hline
+      \end{tabular}
+  \end{center}
+  Therefore the corresponding analog filter specifications for the same type of analog filter using the bi-linear transformation are :-\\
+  \begin{itemize}
+      \item Stop-band:   0.439337($\Omega_{S1}$) to 0.858886($\Omega_{S2}$)
+      \item Transition Band:  0.395928 to 0.439337 $\&$ 0.858886 to 0.925248
+      \item Pass-band:  0 to 0.395928($\Omega_{P1}$) and 0.925248($\Omega_{P2}$) to $\infty$
+      \item Tolerance:  0.15 in magnitude for both Pass-band and Stop-band
+      \item Pass-band Nature:  Equiripple
+      \item Stop-band Nature:  Monotonic
+  \end{itemize}
+  \newpage
+  
+  \subsection{Frequency Transformation & Relevant Parameters}
+  We need to transform a Band-stop analog filter to a Low-pass analog filter.  We require two parameters in such a case.  We can make use of the Band-stop transformation which is given as :-
+  \begin{equation*}
+      \Omega_{L}=\Omega_{P} \cdot \frac{B \cdot \Omega}{\Omega^{2}_{o}-\Omega^{2}}
+  \end{equation*}
+  Here $\Omega_{P}$ is the pass-band edge of Low-pass filter and generally we take $\Omega_{P}$=1. If we take $\Omega_{P}$=1 in that case equation will become
+  \begin{equation*}
+      \Omega_{L}=\frac{B \cdot \Omega}{\Omega^{2}_{o}-\Omega^{2}}
+  \end{equation*}
+  Also Note that:
+  \begin{equation*}
+      \Omega_{L}(-\Omega)=-\Omega_{L}(\Omega)
+  \end{equation*}
+  Thus if we know $\Omega_{L}(\Omega)$ we also know $\Omega_{L}(-\Omega)$.Therefore no need to specify the values of $\Omega_{L}(\Omega)$ for negative values of $\Omega$ in table\\
+  The two parameters in the above equation are B and $\Omega_{o}$.  They can be determined using the specifications of the band-stop analog filter using the following relations :-
+  \begin{equation*}
+      \Omega_{o}=\sqrt{\Omega_{P1} \cdot \Omega_{P2}}=\sqrt{0.395928\times0.925248}=0.605253
+  \end{equation*}
+  Note,
+  \begin{equation*}
+      \Omega_{o} \in (\Omega_{S1},\Omega_{S2})
+  \end{equation*}
+  \begin{equation*}
+      B=\Omega_{P2}-\Omega_{P1}=0.925248-0.395928=0.529319625
+  \end{equation*}
+  
+  \begin{center}
+      \begin{tabular}{|c|c|}
+      \hline
+           $\Omega$&$\Omega_{L}$  \\
+           \hline
+          $0^{+}$ &$0^{+}$\\ 
+          0.395928($\Omega_{P1}$) & 1($\Omega_{L_{P1}}$)\\
+          0.439337($\Omega_{S1}$) & 1.341776136($\Omega_{L_{S1}}$)\\
+          $0.605253^{-}$($\Omega_{o}^{-}$) & $+\infty$\\
+          $0.605253^{+}$($\Omega_{o}^{+}$) & $-\infty$\\
+           0.858886($\Omega_{S2}$) & -1.224237254($\Omega_{L_{S2}}$)\\
+           0.925248($\Omega_{P2}$) & -1($\Omega_{L_{P2}})$\\
+           $\infty$ & $0^{-}$\\
+          \hline
+      \end{tabular}
+  \end{center}
+  \subsection{ Frequency Transformed Low-pass Analog Filter Specifications}
+  \begin{itemize}
+      \item Pass-band Edge:  1 ($\Omega_{L_{P}}$)
+      \item Stop-band Edge:  min(abs($\Omega_{L_{S1}}$),abs($\Omega_{L_{S2}}$))\\
+      = min(1.341776136, 1.224237254) = 1.224237254($\Omega_{L_{S}}$)
+      \item Tolerance:  0.15 in magnitude for both Pass-band and Stop-band
+      \item Pass-band Nature:  Equiripple
+      \item Stop-band Nature:  Monotonic
+  \end{itemize}
+  \newpage
+  \subsection{ Analog Low-pass Transfer Function}
+  We need an Analog Filter which has a equiripple pass-band and a monotonic stop-band.  Therefore we need to design using the Chebyshev approximation.  Since the tolerance($\delta$) in both pass-band and stop-band is 0.15, we define two new quantities in the following way :-
+  \begin{equation*}
+      D_{1}=\frac{1}{(1-\delta)^{2}}-1=\frac{1}{0.85^{2}}-1=0.3841
+  \end{equation*}
+  \begin{equation*}
+      D_{2}=\frac{1}{\delta^{2}}-1=\frac{1}{0.15^{2}}-1=43.44
+  \end{equation*}
+  \begin{equation*}
+      N_{min}=\ceil{\frac{cosh^{-1}(\sqrt{\frac{D_{2}}{D_{1}}})}{cosh^{-1}(\Omega_{L_{S}}/\Omega_{L_{P}})}}=\ceil{4.644728}=5
+  \end{equation*}
+  Thus the order of our analog low-pass filter will be 5 and it's magnitude square is:-\\
+  \begin{equation*}
+      |H_{analog,LPF}(j\Omega)^{2}|=\frac{1}{1+\epsilon^{2} C^{2}_{N}(\frac{\Omega}{\Omega_{P}})}
+  \end{equation*}
+  Here $\epsilon$=$\sqrt{D_{1}}$=0.6197443384031024.\\\\
+  $C_{N}(\frac{\Omega}{\Omega_{P}})$ is the $N^{th}$ order Chebyshev polynomial.\\
+  Here $\Omega_{P}$=1.\\\\
+  
+      
+  
+  %\begin{math}
+  \begin{equation*}
+  C_{N}(\frac{\Omega}{\Omega_{P}})=\left\{
+    \begin{array}{ll}
+      cos(Ncos^{-1}(\frac{\Omega}{\Omega_{P}})), & \mbox{if $|\frac{\Omega}{\Omega_{P}}|\leq1$}.\\
+      cosh(Ncosh^{-1}(\frac{\Omega}{\Omega_{P}})), & \mbox{otherwise}.
+    \end{array}
+  \right.
+  \end{equation*}
+%\end{math}
+
+
+Relationship between Chebyshev's polynomials is mentioned below:-\\
+\begin{equation*}
+    C_{N+1}(\frac{\Omega}{\Omega_{P}})=2\cdot\frac{\Omega}{\Omega_{P}} \cdot  C_{N}(\frac{\Omega}{\Omega_{P}})- C_{N-1}(\frac{\Omega}{\Omega_{P}})
+\end{equation*}
+Where:
+\begin{equation*}
+    C_{0}(\frac{\Omega}{\Omega_{P}})=1, \forall \hspace{0.2cm} \Omega
+\end{equation*}
+\begin{equation*}
+    C_{1}(\frac{\Omega}{\Omega_{P}})=\frac{\Omega}{\Omega_{P}}, \forall \hspace{0.2cm} \Omega
+\end{equation*}
+ 
+  In order to get a stable low-pass-filter we must take those poles who are exist in Left-Half-Plane and using them we can find the stable transfer function of the Analog Low-Pass-Filter.\\\\
+  We can find roots using equation that is mentioned below and can choose those roots who exist in LHP of complex plane and that equation is\\
+  \begin{equation*}
+      1 - 0.3840830449826991 (16 s^{5} + 20 s^{3} + 5 s)^{2} = 0
+  \end{equation*}
+  I found the poles using \textbf{python programming language} and poles are:\\
+  \begin{equation*}
+      p1=-0.07845376807107568+0.9812285332931225j
+  \end{equation*}
+  \begin{equation*}
+      p2=-0.07845376807107568-0.9812285332931225j
+  \end{equation*}
+  \begin{equation*}
+      p3=-0.20539463135557967+0.6064325843063622j
+  \end{equation*}
+  \begin{equation*}
+      p4=-0.20539463135557967-0.6064325843063622j
+  \end{equation*}
+  \begin{equation*}
+      p5=-0.25388172656900543+0j
+  \end{equation*}
+  
+  Using the equation which is mentioned above for finding the roots I plot all roots(RHP one as well) in WolframAlpha. 
+  \begin{figure}[H]
+      \centering
+      \includegraphics{chebyshev-lowpass.png}
+      \caption{Chebyshev Low-pass filter poles}
+      \label{fig:my_label}
+  \end{figure}
+   
+
+  Using the above poles which are in the left half plane we can write the Analog Low-pass Transfer Function as :-\\
+  \begin{equation*}
+      H_{analog,LPF}(s_{L})=\frac{\prod_{i=1}^{5} p_{i}}{\prod_{i=1}^{5} (s_{L}-p_{i})}
+  \end{equation*}
+  \begin{equation*}
+      H_{analog,LPF}(s_{L})=\frac{1.649164364}{\prod_{i=1}^{22} (s_{L}-p_{i})}
+  \end{equation*}
+  
+  \begin{equation*}
+      H_{analog,LPF}(s_{L})=\frac{-0.100848037048702}{s^{5} + 0.8215785254\cdot s^{4} + 1.5875\cdot s^{3} + 0.82881\cdot s^{2}+0.51461\cdot s  + 0.100848037048702}
+  \end{equation*}
+  
+ \subsection{Analog Band-stop Transfer Function}
+ The transformation equation is given by :-\\
+ \begin{equation*}
+     s_{L}=\frac{B\cdot s}{s^{2}+\Omega_{o}^{2}}
+ \end{equation*}
+ Substituting the values of the parameters B( 0.529319624950259) and $\Omega_{o}$(0.6052532141795209), we get :-
+ \begin{equation*}
+       s_{L}=\frac{0.529319624950259\cdot s}{ s^{2}+0.36633145327464106}
+ \end{equation*}
+
+Substituting  this  value  into $H_{analog,LPF}(s_{L})$  we  get $H_{analog,BSF}(s)$.   It  can  be  written  in  the  form $\frac{N(s)}{D(s)}$ where the coefficients of the polynomials N(s) and D(s) are given as :-\\
+\begin{equation*}
+    N(s)=-0.10084804s^{10}- 0.184719s^{8}  - 0.13533679s^{6} - 0.049579s^{4} - 0.009081013s^{2} -0.0006653321252
+\end{equation*}
+
+Except even power coefficient of s all other coefficients of other powers of s in N(s) are all 0.\\\\
+$N(s)$ and D(s) are determined using \textbf{python programming language}\\\\
+Here below coefficients of D(s) are tabulated.\\
+\begin{table}[h!]
+  \begin{tabular}{|c|c|c|c|}
+  \hline 
+      
+         Degree &$s^{11}$ & $s^{10}$ &$s^{9}$  \\
+      \hline 
+        Coefficient& -&0.100848037048702  & 0.272393308680846\\
+        \hline \hline 
+         Degree &$s^{8}$ & $s^{7}$ &$s^{6}$ \\
+      \hline 
+        Coefficient&0.416934061600378& 0.634577508488309& 0.455034047711512\\
+        \hline \hline 
+         Degree  &$s^{5}$ & $s^{4}$ & $s^{3}$ \\
+      \hline 
+        Coefficient&0.433373540898467 & 0.1666932839876& 0.0851594980471769\\
+        \hline \hline 
+         Degree  &$s^{2}$& $s^{1}$ &$s^{0}$  \\
+      \hline 
+        Coefficient& 0.0204969859306725&0.0049056128454858&0.000665332125175961\\
+        \hline \hline 
+         
+  \end{tabular}
+  \caption{Coefficients of $D_{S}$ Polynomial}
+\label{table:1}
+\end{table}
+ \subsection{Discrete Time Filter Transfer Function}
+ To transform the analog domain transfer function into the discrete domain, we need to make use of the Bi-linear Transformation which is given as :-
+ \begin{equation*}
+     s=\frac{1-z^{-1}}{1+z^{-1}}=\frac{z-1}{z+1}
+ \end{equation*}
+ Using  above  equation  we  get $H_{discrete,BSF}(z)$  from $H_{analog,BSF}(s)$.\\
+ Let assume that\\
+ \begin{equation*}
+     H_{discrete,BSF}(Z)=H_{analog,BSF}(s)|_{s=\frac{z-1}{z+1}}
+ \end{equation*}
+ \begin{equation*}
+     H_{discrete,BSF}=\frac{N_{D}(z)}{D_{D}(z)}
+ \end{equation*}
+ 
+Here below coefficients of $N_{D}(z)$ are tabulated.\\
+ Note that 1e-x=$10^{-x}$.
+\begin{table}[h!]
+  \begin{tabular}{|c|c|c|c|}
+  \hline 
+      
+         Degree &$z^{11}$ & $z^{10}$ &$z^{9}$  \\
+      \hline 
+        Coefficient& 0&-0.480228332962083&2.22717254378581\\
+        \hline \hline 
+         Degree &$z^{8}$ & $z^{7}$ &$z^{6}$ \\
+      \hline 
+        Coefficient&- 6.53275756443707& 12.7409594776894& - 18.9744366111137\\
+        \hline \hline 
+         Degree  &$z^{5}$ & $z^{4}$ & $z^{3}$ \\
+      \hline 
+        Coefficient&21.3572808778952& - 18.9744366111137& 12.7409594776894\\
+        \hline \hline 
+         Degree  &$z^{2}$& $z^{1}$ &$z^{0}$  \\
+      \hline 
+        Coefficient& - 6.53275756443707&2.22717254378581&- 0.480228332962083\\
+        \hline \hline 
+         
+  \end{tabular}
+  \caption{Coefficients of $N_{D}(z)$ Polynomial}
+\label{table:1}
+\end{table}
+
+
+ \newpage
+ Here below coefficients of $D_{D}(z)$ are tabulated.\\
+\begin{table}[h!]
+  \begin{tabular}{|c|c|c|c|}
+  \hline 
+      
+         Degree &$z^{11}$ & $z^{10}$ &$z^{9}$  \\
+      \hline 
+        Coefficient& 0&2.59108121736433&- 8.29470463914873\\
+        \hline \hline 
+         Degree &$z^{8}$ & $z^{7}$ &$z^{6}$ \\
+      \hline 
+        Coefficient&15.8689374319559& - 21.3307604029578& 22.3411995460717\\
+        \hline \hline 
+         Degree  &$z^{5}$ & $z^{4}$ & $z^{3}$ \\
+      \hline 
+        Coefficient&- 17.6058926866638&  10.5332555028842& - 4.44262976982129\\
+        \hline \hline 
+         Degree  &$z^{2}$& $z^{1}$ &$z^{0}$  \\
+      \hline 
+        Coefficient&  0.910109039305767&0.38044257774609&- 0.269737720556244\\
+        \hline \hline 
+         
+  \end{tabular}
+  \caption{Coefficients of $D_{D}(z)$ Polynomial}
+\label{table:1}
+\end{table}
+
+Since there is positive powers of z in numerator and denominator. Therefore in order to convert them into delay terms i.e. $z^{-1}$ we need to divide denominator and numerator by $z^{10}$. After doing this we will get new tables and these tables are given below.
+\begin{equation*}
+     H_{discrete,BSF}=z^{10-10}\times \frac{N_{D}(z^{-1})}{D_{D}(z^{-1})}=\frac{N_{D}(z^{-1})}{D_{D}(z^{-1})}
+ \end{equation*}
+
+
+ Here below coefficients of $N_{D}(z^{-1})$ are tabulated.\\
+ %Note that 1e-x=$10^{-x}$.
+\begin{table}[h!]
+  \begin{tabular}{|c|c|c|c|}
+  \hline 
+      
+         Degree &$z^{1}$ & $z^{0}$ &$z^{-1}$  \\
+      \hline 
+        Coefficient& 0&-0.480228332962083&2.22717254378581\\
+        \hline \hline 
+         Degree &$z^{-2}$ & $z^{-3}$ &$z^{-4}$ \\
+      \hline 
+        Coefficient&- 6.53275756443707& 12.7409594776894& - 18.9744366111137\\
+        \hline \hline 
+         Degree  &$z^{-5}$ & $z^{-6}$ & $z^{-7}$ \\
+      \hline 
+        Coefficient&21.3572808778952& - 18.9744366111137& 12.7409594776894\\
+        \hline \hline 
+         Degree  &$z^{-8}$& $z^{-9}$ &$z^{-10}$  \\
+      \hline 
+        Coefficient& - 6.53275756443707&2.22717254378581&- 0.480228332962083\\
+        \hline \hline 
+         
+  \end{tabular}
+  \caption{Coefficients of $N_{D}(z^{-1})$ Polynomial}
+\label{table:1}
+\end{table}
+
+
+ Here below coefficients of $D_{D}(z^{-1})$ are tabulated.\\
+\begin{table}[h!]
+  \begin{tabular}{|c|c|c|c|}
+  \hline 
+      
+         Degree &$z^{1}$ & $z^{0}$ &$z^{-1}$  \\
+      \hline 
+        Coefficient& 0&2.59108121736433&- 8.29470463914873\\
+        \hline \hline 
+         Degree &$z^{-2}$ & $z^{-3}$ &$z^{-4}$ \\
+      \hline 
+        Coefficient&15.8689374319559& - 21.3307604029578& 22.3411995460717\\
+        \hline \hline 
+         Degree  &$z^{-5}$ & $z^{-6}$ & $z^{-7}$ \\
+      \hline 
+        Coefficient&- 17.6058926866638&  10.5332555028842& - 4.44262976982129\\
+        \hline \hline 
+         Degree  &$z^{-8}$& $z^{-9}$ &$z^{-10}$  \\
+      \hline 
+        Coefficient&  0.910109039305767&0.38044257774609&- 0.269737720556244\\
+        \hline \hline 
+         
+  \end{tabular}
+  \caption{Coefficients of $D_{D}(z^{-1})$ Polynomial}
+\label{table:1}
+\end{table}
+
+\section{Magnitude and Phase Response for Digital Band-stop Filter }
+I plot the phase response and magnitude response with respect to frequency on linear scale instead of classic scale log-scale because taking inspiration from books I plot them on linear frequency axis and instead of showing phase in continuous range it shown in $[-\pi,\pi]$ to range. Also note that I plot digital filter responses from $[0,2\pi]$, therefore you can see two band-stop edges in range $[0,2\pi]$.
+
+\subsection{Analog Chebyshev Low-pass}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{cheby-low-mag.png}
+    \caption{Chebyshev Low-pass Filter Magnitude Response}
+    \label{fig:my_label}
+\end{figure}
+
+From the above plot we can see that pass-band and stop-band tolerances are satisfied. There is skyblue color dotted line that shows pass-band edges and red color dotted line that shows stop-band edges of low-pass filter, and we can clearly see that tolerances criteria are satisfied as well as equiripple nature of pass-band and stop-band are also satisfied.\\
+Phase plot is provided below, as you can see that phase is not linear. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{cheby-low-ph.png}
+    \caption{Chebyshev Low-pass Filter Phase Response}
+    \label{fig:my_label}
+\end{figure}
+\subsection{Chebyshev Analog Band-stop Filter}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{cheby-abs-mag.png}
+    \caption{Chebyshev Band-stop Filter Magnitude Response}
+    \label{fig:my_label}
+\end{figure}
+From the above plot we can see that pass-band and stop-band tolerances are satisfied.This also shown in the plot using dashed and dotted horizontal lines for the better view.Also phase is not linear(note that frequency is not at log scale).
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{cheby-abs-ph.png}
+    \caption{Chebyshev Band-stop Filter Phase Response}
+    \label{fig:my_label}
+\end{figure}
+\newpage
+\subsection{Un-normalized and Normalized Digital Band-stop Filter Magnitude and Phase Response(Desired One)}
+\textbf{Note: Please note that I am gonna plot magnitude response and phase response from $[0,f_{s}]$ i.e.$[0,2\pi]$. In other words I am gonna show magnitude and phase response plots on whole sampling rate range.}
+\subsubsection{Normalized Digital Band-stop Filter Magnitude and Phase Response}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{normal-mag.png}
+    \caption{Normalized Digital Band-stop Filter Magnitude Response}
+    \label{fig:my_label}
+\end{figure}
+It is plotted on the unit circle i.e. at $|z|=1$. For this I very the angle $\omega$ from 0 to $2\pi$(which is the x-axis of our Magnitude-Response and Phase-Response plots of Digital-Band-Pass-Filter)  and then using $e^{j\omega}$ in expression I was able to find this filter output. Also we can see that it satisfies the criteria that is defined in the \textbf{Normalized Digital Filter Specifications}.Moreover there are dashed horizontal and vertical lines that are shown for better view. Also we can make comment on phase is that it is not linear.
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{normal-phase.png}
+    \caption{Normalized Digital Band-pass Filter Phase Response}
+    \label{fig:my_label}
+\end{figure}
+
+I found the phase plot and magnitude plot using python.
+\subsubsection{Un-Normalized Digital Band-stop Filter Magnitude and Phase Response}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{unnormal-phase.pdf}
+    \caption{Un-normalized  Digital Band-stop Filter Magnitude Response}
+    \label{fig:my_label}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{unnormal-mg.png}
+    \caption{Un-normalized Digital Band-pass Filter Phase Response}
+    \label{fig:my_label}
+\end{figure}
+
+\newpage
+  \section{FIR Bandstop Filter}
+  \subsection{Parameters calculation for FIR Bandstop Filter}
+The tolerance in both the stopband and passband is given to be 0.15. Since tolerance is 0.15 in passband, therefore magnitude response may vary in between $[0.85,1.15]$ in the passband of the FIR filter.\\
+Therefore $\delta$= 0.15 and we get the minimum stopband attenuation to be :-
+\begin{equation*}
+    A_{s}=-20\times log_{10}(\delta_{s})=-20\times log_{10}(0.15)=16.478174818886
+\end{equation*}
+Since A$<$21, we get $\beta $ to be 0 where $\beta$ is the shape parameter of Kaiser window.\\
+Now to estimate the window length required, we use the empirical formula for the lower bound on the window length.
+\begin{equation*}
+    N_{min} \geq \frac{A_{s}-8}{2\times 2.285 \times \triangle \omega_{T}}
+\end{equation*}
+Here $\triangle \omega_{T}$ is the normalized transition band length and $A_{s}$ is found above. Also normalized transition band length is mentioned in normalized parameters for bandstop filter. \\
+
+Now substituting the values we found,
+\begin{equation*}
+    N_{min} \geq \frac{8.47817481886}{4.57\times \frac{10\times \pi}{425}} =25.097197291018624
+\end{equation*}
+Thus value of $N_{min}$ will be 26. Therefore minimum window length is $2\times N_{min}+1$=53.\\
+Thus Kaiser minimum window length for FIR bandstop filter is,
+\begin{equation*}
+    Window length=53
+\end{equation*}
+The above $\textbf{Window length}$ gives a loose bound on the window length when the tolerance is not very stringent.  On successive trials in python or jupyter notebook,it was found that a window length of 67 is required to satisfy the required constraints.  Also, since 
+$\beta$ is 0, the window is actually a rectangular window.
+Since minimum window length is 67 to meet the required constraints, thus $N_{min}$ will be 33.\\
+The discrete time domain  coefficients i.e. coefficients of $h[n]$ were obtained by first generating the ideal impulse response samples for the same length as that of the window.  The Kaiser Window was generated using  a function that was defined by me in the code  and applied on the ideal impulse response samples.  For generating the ideal impulse response a separate function was made to generate the impulse response of low-Pass filter. Given cut-off frequency we can define impulse response of ideal low-filter using sinc function at discrete time axis.  It took the cutoff value and the number of samples as input argument.  First I generate a  bandpass impulse response samples from the  difference between two low-pass filters with cut-off frequencies $\omega_{C2}$ $\&$ $\omega_{C1}$ and then taking the difference from $\delta[n]$ provides the ideal bandstop impulse response same  as done in class.\\
+For these two low-pass filters we defined to passband edge frequencies such that,
+\begin{equation*}
+    \omega_{C1}=\frac{\omega_{P1}+\omega_{S1}}{2}
+\end{equation*}
+\begin{equation*}
+    \omega_{C2}=\frac{\omega_{P2}+\omega_{S2}}{2}
+\end{equation*}
+with relationships $\omega_{C2} > \omega_{C1},  \omega_{P2} > \omega_{P1},$  $\& $ $\omega_{S2} > \omega_{S1}$,
+
+These above equations should be true.\\
+Now let's find the coefficients of the FIR bandstop filter.\\
+Here below FIR bandstop filter time domain coefficients are tabulated using z-transform.\\
+\begin{table}[]
+    \centering
+    \begin{tabular}{|c|c|c|c|}
+    \hline
+Degree & $ z^{ 0 } $ & $ z^{ -1 } $ & $ z^{ -2 }$  \\
+\hline
+Coefficient &  0.015687871353823858 & -0.0032287377095198376 & -0.01532795696074826 \\
+\hline \hline
+Degree & $ z^{ -3 } $ & $ z^{ -4 } $ & $ z^{ -5 }$  \\
+\hline
+Coefficient &  -0.00737217368256554 & 0.0018929736140050897 & -0.002513371855542191 \\
+\hline \hline
+Degree & $ z^{ -6 } $ & $ z^{ -7 } $ & $ z^{ -8 }$  \\
+\hline
+Coefficient &  -0.004775786468254704 & 0.0101335361765941 & 0.02240701535181073 \\
+\hline \hline
+Degree & $ z^{ -9 } $ & $ z^{ -10 } $ & $ z^{ -11 }$  \\
+\hline
+Coefficient &  0.006823675925012862 & -0.020565115270327044 & -0.02277883655864765 \\
+\hline \hline
+Degree & $ z^{ -12 } $ & $ z^{ -13 } $ & $ z^{ -14 }$  \\
+\hline
+Coefficient &  -0.0006512359163821616 & 0.010196726283614291 & 0.000990782568424694 \\
+\hline \hline
+Degree & $ z^{ -15 } $ & $ z^{ -16 } $ & $ z^{ -17 }$  \\
+\hline
+Coefficient &  0.002005892647998927 & 0.02131998041632847 & 0.020975700859825367 \\
+\hline \hline
+Degree & $ z^{ -18 } $ & $ z^{ -19 } $ & $ z^{ -20 }$  \\
+\hline
+Coefficient &  -0.016832858319702444 & -0.04539181307693056 & -0.020504340425135804 \\
+\hline \hline
+Degree & $ z^{ -21 } $ & $ z^{ -22 } $ & $ z^{ -23 }$  \\
+\hline
+Coefficient &  0.024255121198331866 & 0.02801696288143533 & 0.0027833320345153445 \\
+\hline \hline
+Degree & $ z^{ -24 } $ & $ z^{ -25 } $ & $ z^{ -26 }$  \\
+\hline
+Coefficient &  0.008052827244371941 & 0.03333811262887417 & 0.0007325230478320356 \\
+\hline \hline
+Degree & $ z^{ -27 } $ & $ z^{ -28 } $ & $ z^{ -29 }$  \\
+\hline
+Coefficient &  -0.08668738116620603 & -0.09974416281269387 & 0.033442645084230636 \\
+\hline \hline
+Degree & $ z^{ -30 } $ & $ z^{ -31 } $ & $ z^{ -32 }$  \\
+\hline
+Coefficient &  0.17366500383273542 & 0.12299291530508626 & -0.08989939949905917 \\
+\hline \hline
+Degree & $ z^{ -33 } $ & $ z^{ -34 } $ & $ z^{ -35 }$  \\
+\hline
+Coefficient &  0.788235294117647 & -0.08989939949905917 & 0.12299291530508626 \\
+\hline \hline
+Degree & $ z^{ -36 } $ & $ z^{ -37 } $ & $ z^{ -38 }$  \\
+\hline
+Coefficient &  0.17366500383273542 & 0.033442645084230636 & -0.09974416281269387 \\
+\hline \hline
+Degree & $ z^{ -39 } $ & $ z^{ -40 } $ & $ z^{ -41 }$  \\
+\hline
+Coefficient &  -0.08668738116620603 & 0.0007325230478320356 & 0.03333811262887417 \\
+\hline \hline
+Degree & $ z^{ -42 } $ & $ z^{ -43 } $ & $ z^{ -44 }$  \\
+\hline
+Coefficient &  0.008052827244371941 & 0.0027833320345153445 & 0.02801696288143533 \\
+\hline \hline
+Degree & $ z^{ -45 } $ & $ z^{ -46 } $ & $ z^{ -47 }$  \\
+\hline
+Coefficient &  0.024255121198331866 & -0.020504340425135804 & -0.04539181307693056 \\
+\hline \hline
+
+        
+    \end{tabular}
+    \caption{Coefficient of FIR Bandstop filter using Z-transform}
+    \label{tab:my_label}
+\end{table}
+\begin{table}[]
+    \centering
+    \begin{tabular}{|c|c|c|c|}
+    \hline
+         Degree & $ z^{ -48 } $ & $ z^{ -49 } $ & $ z^{ -50 }$  \\
+\hline
+Coefficient &  -0.016832858319702444 & 0.020975700859825367 & 0.02131998041632847 \\
+\hline \hline
+Degree & $ z^{ -51 } $ & $ z^{ -52 } $ & $ z^{ -53 }$  \\
+\hline
+Coefficient &  0.002005892647998927 & 0.000990782568424694 & 0.010196726283614291 \\
+\hline \hline
+Degree & $ z^{ -54 } $ & $ z^{ -55 } $ & $ z^{ -56 }$  \\
+\hline
+Coefficient &  -0.0006512359163821616 & -0.02277883655864765 & -0.020565115270327044 \\
+\hline \hline
+Degree & $ z^{ -57 } $ & $ z^{ -58 } $ & $ z^{ -59 }$  \\
+\hline
+Coefficient &  0.006823675925012862 & 0.02240701535181073 & 0.0101335361765941 \\
+\hline \hline
+Degree & $ z^{ -60 } $ & $ z^{ -61 } $ & $ z^{ -62 }$  \\
+\hline
+Coefficient &  -0.004775786468254704 & -0.002513371855542191 & 0.0018929736140050897 \\
+\hline \hline
+Degree & $ z^{ -63 } $ & $ z^{ -64 } $ & $ z^{ -65 }$  \\
+\hline
+Coefficient &  -0.00737217368256554 & -0.01532795696074826 & -0.0032287377095198376 \\
+\hline \hline
+Degree & $ z^{ -66 } $ &- & - \\
+\hline
+Coefficient &  0.015687871353823858& - & -\\
+\hline \hline
+
+    \end{tabular}
+    \caption{Coefficient of FIR Bandstop filter using Z-transform}
+    \label{tab:my_label}
+\end{table}
+
+
+Here note that coefficient of $z^{-n}$ provides us the $h[n]$ of the FIR filter and also note that $0 \leq n \leq 66$.\\
+In other words the time domain response of filter is, 
+\begin{equation*}
+    h[n]=
+    \begin{cases}
+      \text{coefficient of } z^{-n}, & \text{if}\ 0 \leq n \leq 66 \\
+      0, & \text{otherwise}
+    \end{cases}
+\end{equation*}
+We can find the coefficient of $z^{-n}$ using table that is mentioned above.
+
+
+
+
+
+
+
+
+
+\subsection{Magnitude and Phase Response of FIR Bandstop Filter}
+As we can see from IIR and FIR bandstop filters that for same filter specifications FIR has higher order or window length.\\
+From the plots mentioned below we can take a note that due to dependence of tolerances we are unable to reach maximum or minimum magnitude in passband.\\
+Phase response in the passband is strictly  linear and I plot them in between range of $[-\pi,\pi]$ .\\
+Unlike IIR filters in FIR filters don't satisfy given specifications for boundary values that was found using criteria. We need to increase the order in order to met the specifications.
+\subsubsection{On Normalized Axis Magnitude and Phase Response}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{FIR_bandstop-norm_mag.pdf}
+    \caption{Normalized Magnitude Response of FIR Bandpass Filter}
+    \label{fig:my_label}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{FIR_bandstopnorm_phase180.pdf}
+    \caption{Normalized Phase Response of FIR Bandpass Filter}
+    \label{fig:my_label}
+\end{figure}
+
+\subsubsection{On Un-normalized Axis Magnitude and Phase Response}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{FIR_bandstop-UNnorm_mag.pdf}
+    \caption{Un-normalized Magnitude Response of FIR Bandpass Filter}
+    \label{fig:my_label}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{FIR_bandstopUNnorm_phase180.pdf}
+    \caption{Un-normalized Phase Response of FIR Bandpass Filter}
+    \label{fig:my_label}
+\end{figure}
+
+\newpage
+\section{Comparison between FIR and IIR Bandstop filters}
+Comparison between FIR and IIR bandstop filters on normalized and un-normalized axis will be the same. Thus I need to mention comparison just once for both axis. Thus I will do it for normalized one and same interpretation can be applied on un-normalized one.\\
+I plot magnitude and phase responses on the whole normalized and un-normalized sampling rate.\\
+\subsection{On normalized axis}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{Cheby-FIR_normmag.pdf}
+    \caption{Comparison between Normalized Magnitude Response of FIR and IIR  Bandstop Filter for same specifications }
+    \label{fig:my_label}
+\end{figure}
+\begin{itemize}
+    \item The primary disadvantage of FIR filters is that they often require a much higher filter order than IIR filters to achieve a given level of performance.
+    \item For IIR filter order is 5 while  for FIR filter it is 67 ( window length) for same specifications
+    \item  Compared to IIR filters, FIR filters sometimes have the disadvantage that they require more memory and/or calculation to achieve a given filter response characteristic.
+    \item Delay is more in FIR than IIR filter. 
+    \item We can't control tolerances independently in FIR filters while we can do this in IIR filter.
+    \item  FIR has lower sensitivity than IIR filter.
+\end{itemize}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{Cheby-FIR_normphase.pdf}
+    \caption{Comparison between Normalized Phase Response of FIR and IIR  Bandstop Filter for same specifications }
+    \label{fig:my_label}
+\end{figure}
+\begin{itemize}
+    \item FIR filters have better phase response than IIR filters for the same specifications.
+    \item From the phase plot it can be accepted that FIR filter phase response is linear while IIR filter one is not, also it is highly non-linear response.
+    \item FIR filter is always stable whereas IIR can be unstable.
+    \item FIR filter have only zeros, thus this is an advantage of FIR filter.
+   
+    \item FIR bandstop filter has higher order than IIR bandstop filter for same specification while FIR bandstop filter has better phase response than IIR bandstop phase response. This shows the trade-off. There is no free lunch, if you want to improve something you have to make some more compromises, you can't get anything free.
+    
+\end{itemize}
+\subsection{On un-normalized axis}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{Cheby-FIR_UNnormmag.pdf}
+    \caption{Comparison between Un-normalized Magnitude Response of FIR and IIR  Filters}
+    \label{fig:my_label}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{Cheby-FIR_UNnormphase.pdf}
+    \caption{Comparison between Un-normalized Phase Response of FIR and IIR  Filters}
+    \label{fig:my_label}
+\end{figure}
+
+\section{Team-Member's Designed  Filter Review}
+ I have reviewed the FIR and IIR  filters design report done by Vineet  Ghule (20D070089) and certify
+it to be correct. All calculations, transfer function expressions, and magnitude and phase response plots and comparison between FIR and IIR filters
+are included.
+
+
+
+\end{document}
+
